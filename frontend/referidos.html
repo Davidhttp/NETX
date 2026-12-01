@@ -61,6 +61,11 @@
           </div>
         </div>
 
+        <div id="estadoCargaReferidos" class="alert alert-info py-2" role="status" aria-live="polite">
+          <span id="mensajeCargaReferidos">Cargando referidos...</span>
+          <button id="reintentarReferidos" type="button" class="btn btn-sm btn-outline-primary ms-2 d-none">Reintentar</button>
+        </div>
+
         <!-- Vista Tablero Pipeline de 6 Fases -->
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h2 class="h6 fw-bold text-dark text-uppercase small tracking-wide mb-0">
@@ -147,14 +152,14 @@
           <div class="modal-body p-4">
 
             <!-- Alerta de Bloqueo de Duplicado -->
-            <div id="alertaDuplicado" class="alert alert-danger py-2 d-none" role="alert">
+            <div id="alertaDuplicado" class="alert alert-danger py-2 d-none" role="alert" tabindex="-1">
               <i class="bi bi-shield-x me-2 fs-5 align-middle"></i>
               <span id="mensajeDuplicado">Bloqueo por prospecto duplicado.</span>
             </div>
 
             <div class="mb-3">
               <label for="selectReceptor" class="form-label small fw-semibold">Socio Receptor (¿A quién va dirigido?) *</label>
-              <select class="form-select" id="selectReceptor" required>
+              <select class="form-select" id="selectReceptor" required disabled>
                 <!-- Opciones dinámicas de socios activos -->
               </select>
               <div class="form-text small text-muted">Solo se emiten referidos a miembros con estatus Activo en el capítulo.</div>
@@ -163,28 +168,29 @@
             <div class="row g-2 mb-3">
               <div class="col-12 col-md-6">
                 <label for="prospectoNombre" class="form-label small fw-semibold">Contacto del Prospecto *</label>
-                <input type="text" class="form-control" id="prospectoNombre" placeholder="Ej. Ing. Martín Vega" required>
+                <input type="text" class="form-control" id="prospectoNombre" placeholder="Ej. Ing. Martín Vega" maxlength="150" required>
               </div>
               <div class="col-12 col-md-6">
                 <label for="prospectoEmpresa" class="form-label small fw-semibold">Empresa / Razón Social *</label>
-                <input type="text" class="form-control" id="prospectoEmpresa" placeholder="Ej. Grupo Industrial Morelia" required>
+                <input type="text" class="form-control" id="prospectoEmpresa" placeholder="Ej. Grupo Industrial Morelia" maxlength="150" required>
               </div>
             </div>
 
             <div class="row g-2 mb-3">
               <div class="col-12 col-md-6">
-                <label for="prospectoTelefono" class="form-label small fw-semibold">Teléfono de Contacto *</label>
-                <input type="tel" class="form-control" id="prospectoTelefono" placeholder="443-555-8899" required>
+                <label for="prospectoTelefono" class="form-label small fw-semibold">Teléfono de Contacto</label>
+                <input type="tel" class="form-control" id="prospectoTelefono" placeholder="443-555-8899" maxlength="20" aria-describedby="ayudaContacto">
               </div>
               <div class="col-12 col-md-6">
                 <label for="prospectoEmail" class="form-label small fw-semibold">Correo Electrónico</label>
-                <input type="email" class="form-control" id="prospectoEmail" placeholder="mvega@grupomorelia.com">
+                <input type="email" class="form-control" id="prospectoEmail" placeholder="mvega@grupomorelia.com" maxlength="150" aria-describedby="ayudaContacto">
               </div>
+              <div id="ayudaContacto" class="form-text">Captura al menos un teléfono o un correo electrónico para contactar al prospecto.</div>
             </div>
 
             <div class="mb-3">
               <label for="necesidadReferido" class="form-label small fw-semibold">Descripción de la Necesidad Comercial *</label>
-              <textarea class="form-control" id="necesidadReferido" rows="3" placeholder="Describe brevemente el producto o servicio que requiere y cómo estableciste el contacto previo..." required></textarea>
+              <textarea class="form-control" id="necesidadReferido" rows="3" maxlength="500" placeholder="Describe brevemente el producto o servicio que requiere y cómo estableciste el contacto previo..." required></textarea>
             </div>
 
             <div class="form-check form-switch mb-2">
@@ -197,7 +203,7 @@
           </div>
           <div class="modal-footer bg-light">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary fw-semibold">
+            <button type="submit" class="btn btn-primary fw-semibold" disabled>
               <i class="bi bi-send-fill me-1"></i> Emitir Referido al Socio
             </button>
           </div>
@@ -261,6 +267,40 @@
 
     let referidosCache = [];
     let miembrosCache  = [];
+    let guardandoReferido = false;
+    let cargandoReferidos = false;
+    let cargandoReceptores = false;
+
+    const CAMPOS_REFERIDO = {
+      receptorId: 'selectReceptor', prospectoNombre: 'prospectoNombre',
+      prospectoEmpresa: 'prospectoEmpresa', prospectoTelefono: 'prospectoTelefono',
+      prospectoEmail: 'prospectoEmail', necesidad: 'necesidadReferido'
+    };
+
+    function limpiarErroresReferido() {
+      Object.values(CAMPOS_REFERIDO).forEach(id => {
+        const campo = document.getElementById(id);
+        campo.setCustomValidity('');
+        campo.classList.remove('is-invalid');
+        campo.removeAttribute('aria-invalid');
+      });
+      document.getElementById('alertaDuplicado').classList.add('d-none');
+    }
+
+    function mostrarErrorReferido(mensaje, errores = {}) {
+      const detalles = Object.values(errores).filter(v => typeof v === 'string');
+      document.getElementById('mensajeDuplicado').textContent = [mensaje, ...detalles].join(' ');
+      const alerta = document.getElementById('alertaDuplicado');
+      alerta.classList.remove('d-none');
+      Object.entries(errores).forEach(([nombre, texto]) => {
+        const campo = document.getElementById(CAMPOS_REFERIDO[nombre]);
+        if (!campo || typeof texto !== 'string') return;
+        campo.setCustomValidity(texto);
+        campo.classList.add('is-invalid');
+        campo.setAttribute('aria-invalid', 'true');
+      });
+      alerta.focus();
+    }
 
     // Los datos los capturan usuarios: escapar todo lo que va a innerHTML.
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
@@ -270,19 +310,28 @@
 
     /** fetch JSON con la cookie de sesión. Lanza Error con el mensaje del servidor. */
     async function api(url, opciones = {}) {
-      const resp = await fetch(url, {
-        credentials: 'same-origin',
-        ...opciones,
-        headers: opciones.body ? { 'Content-Type': 'application/json' } : undefined
-      });
-      const data = await resp.json().catch(() => ({}));
+      let resp;
+      try {
+        resp = await fetch(url, {
+          credentials: 'same-origin',
+          ...opciones,
+          headers: opciones.body ? { 'Content-Type': 'application/json' } : undefined
+        });
+      } catch {
+        throw new Error('No se pudo contactar al servidor. Comprueba tu conexión e inténtalo de nuevo.');
+      }
       if (resp.status === 401) {               // sesión vencida
         location.replace('login.html');
         throw new Error('Sesión expirada.');
       }
+      const data = await resp.json().catch(() => null);
+      if (!data || typeof data !== 'object') {
+        throw new Error('El servidor no devolvió una respuesta válida. Inténtalo de nuevo.');
+      }
       if (!resp.ok || !data.success) {
         const err = new Error(data.message || `Error ${resp.status}`);
         err.status = resp.status;
+        err.errores = data.errores || {};
         throw err;
       }
       return data;
@@ -296,36 +345,73 @@
       cargarReferidos();
 
       document.getElementById('formReferido').addEventListener('submit', guardarReferidoHandler);
+      document.getElementById('formReferido').addEventListener('input', limpiarErroresReferido);
+      document.getElementById('selectReceptor').addEventListener('change', limpiarErroresReferido);
+      document.getElementById('reintentarReferidos').addEventListener('click', cargarReferidos);
       document.getElementById('formNegocioGanado').addEventListener('submit', guardarGanadoHandler);
 
       // Si se cancela el modal de "Ganado", la tarjeta vuelve a su fase real.
       document.getElementById('modalNegocioGanado').addEventListener('hidden.bs.modal', renderizarTableroEmbudo);
       document.getElementById('modalEmitirReferido').addEventListener('show.bs.modal', () => {
-        document.getElementById('alertaDuplicado').classList.add('d-none');
+        limpiarErroresReferido();
+        cargarReceptoresSelect();
       });
     });
 
     async function cargarReceptoresSelect() {
+      if (cargandoReceptores) return;
+      cargandoReceptores = true;
       const select = document.getElementById('selectReceptor');
+      const anterior = select.value;
+      const boton = document.querySelector('#formReferido button[type="submit"]');
+      select.disabled = true;
+      boton.disabled = true;
       try {
         const { miembros } = await api(API_MIEMBROS);
+        if (!Array.isArray(miembros)) throw new Error('La lista de socios no es válida.');
         miembrosCache = miembros.filter(m => m.id !== miIdMiembro());
         select.innerHTML = '<option value="">Selecciona al socio receptor...</option>' +
           miembrosCache.map(m =>
             `<option value="${m.id}">${esc(m.nombre)} — ${esc(m.giro)} (${esc(m.empresa)})</option>`).join('');
+        select.value = miembrosCache.some(m => String(m.id) === anterior) ? anterior : '';
+        select.disabled = miembrosCache.length === 0;
+        boton.disabled = miembrosCache.length === 0 || guardandoReferido;
+        if (!miembrosCache.length) {
+          select.innerHTML = '<option value="">No hay otros socios activos disponibles</option>';
+          mostrarErrorReferido('No hay otros socios activos para recibir el referido.');
+        }
       } catch (err) {
+        miembrosCache = [];
         select.innerHTML = '<option value="">No se pudieron cargar los socios</option>';
-        window.NetxAlert(err.message, 'danger');
+        mostrarErrorReferido('No se pudieron cargar los socios. Cierra y abre el formulario para reintentar. ' + err.message);
+      } finally {
+        cargandoReceptores = false;
       }
     }
 
     async function cargarReferidos() {
+      if (cargandoReferidos) return;
+      cargandoReferidos = true;
+      const estado = document.getElementById('estadoCargaReferidos');
+      const mensaje = document.getElementById('mensajeCargaReferidos');
+      const reintentar = document.getElementById('reintentarReferidos');
+      estado.className = 'alert alert-info py-2';
+      mensaje.textContent = 'Cargando referidos...';
+      reintentar.classList.add('d-none');
+      document.getElementById('tableroEmbudo').setAttribute('aria-busy', 'true');
       try {
         const { referidos } = await api(API_REFERIDOS);
+        if (!Array.isArray(referidos)) throw new Error('La lista de referidos no es válida.');
         referidosCache = referidos;
         renderizarTableroEmbudo();
+        estado.classList.add('d-none');
       } catch (err) {
-        window.NetxAlert('No se pudieron cargar los referidos: ' + err.message, 'danger');
+        estado.className = 'alert alert-danger py-2';
+        mensaje.textContent = 'No se pudieron cargar los referidos: ' + err.message;
+        reintentar.classList.remove('d-none');
+      } finally {
+        cargandoReferidos = false;
+        document.getElementById('tableroEmbudo').setAttribute('aria-busy', 'false');
       }
     }
 
@@ -392,6 +478,14 @@
       document.getElementById('badge-count-Oportunidad').textContent = conteos['Oportunidad'];
       document.getElementById('badge-count-Cotización').textContent = conteos['Cotización'];
       document.getElementById('badge-count-Ganado').textContent = conteos['Ganado'];
+      Object.values(columnas).forEach(col => {
+        if (!col.children.length) {
+          const vacio = document.createElement('p');
+          vacio.className = 'small text-muted p-2 mb-0';
+          vacio.textContent = 'Sin referidos en esta fase.';
+          col.appendChild(vacio);
+        }
+      });
     }
 
     /** Reemplaza el referido en la caché con la versión que devolvió el servidor. */
@@ -453,9 +547,10 @@
 
     async function guardarReferidoHandler(e) {
       e.preventDefault();
-      const alerta    = document.getElementById('alertaDuplicado');
-      const alertaMsg = document.getElementById('mensajeDuplicado');
-      const boton     = e.submitter;
+      if (guardandoReferido || cargandoReceptores) return;
+      const form = document.getElementById('formReferido');
+      const boton = form.querySelector('button[type="submit"]');
+      limpiarErroresReferido();
 
       const receptorId = Number(document.getElementById('selectReceptor').value);
       const receptor   = miembrosCache.find(m => m.id === receptorId);
@@ -471,8 +566,23 @@
         esUrgente:         document.getElementById('checkEsUrgente').checked
       };
 
-      alerta.classList.add('d-none');
-      if (boton) boton.disabled = true;
+      const errores = {};
+      if (!receptor) errores.receptorId = 'Selecciona un socio receptor activo.';
+      if (!refData.prospectoNombre) errores.prospectoNombre = 'El nombre del prospecto es obligatorio.';
+      if (!refData.prospectoEmpresa) errores.prospectoEmpresa = 'La empresa del prospecto es obligatoria.';
+      if (!refData.necesidad) errores.necesidad = 'Describe la necesidad comercial.';
+      if (!refData.prospectoTelefono && !refData.prospectoEmail) {
+        errores.prospectoTelefono = 'Captura un teléfono o un correo electrónico.';
+        errores.prospectoEmail = 'Captura un teléfono o un correo electrónico.';
+      }
+      if (Object.keys(errores).length) {
+        mostrarErrorReferido('Revisa los datos del referido.', errores);
+        return;
+      }
+      if (!form.reportValidity()) return;
+      guardandoReferido = true;
+      boton.disabled = true;
+      form.setAttribute('aria-busy', 'true');
       try {
         const { referido } = await api(API_REFERIDOS, { method: 'POST', body: JSON.stringify(refData) });
         actualizarCache(referido);
@@ -481,10 +591,11 @@
         window.NetxAlert('Referido emitido correctamente al socio. Candado antiduplicados verificado.');
       } catch (err) {
         // 409 = duplicado activo (HU-19); 422 = datos inválidos. Ambos se muestran en el modal.
-        alerta.classList.remove('d-none');
-        alertaMsg.textContent = err.message;
+        mostrarErrorReferido(err.message, err.errores);
       } finally {
-        if (boton) boton.disabled = false;
+        guardandoReferido = false;
+        form.setAttribute('aria-busy', 'false');
+        boton.disabled = cargandoReceptores || miembrosCache.length === 0;
       }
     }
   </script>
