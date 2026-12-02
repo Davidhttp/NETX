@@ -26,6 +26,7 @@
 
     <main class="app-main" id="contenido" tabindex="-1">
       <div class="container-fluid p-3 p-lg-4">
+        <div class="local-module-note" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Vista de demostración. Los cambios de este módulo se guardan solo en este navegador.</span></div>
 
         <!-- Encabezado de página -->
         <div class="page-head mb-4">
@@ -64,26 +65,6 @@
               </div>
             </div>
 
-            <!-- Selector de Cambio Rápido de Cuenta para Pruebas -->
-            <div class="card p-3 bg-light border">
-              <h3 class="h6 fw-bold text-dark mb-2">
-                <i class="bi bi-arrow-repeat text-primary me-1"></i> Probar Otra Cuenta (Demo)
-              </h3>
-              <p class="small text-muted mb-3">
-                Cambia de identidad en un clic para verificar los diferentes flujos y permisos:
-              </p>
-              <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary btn-sm text-start" onclick="window.NetxComponents.cambiarRolDemo('Administrador')">
-                  <i class="bi bi-shield-check me-2"></i> Diego Méndez (Administrador)
-                </button>
-                <button class="btn btn-outline-warning text-dark btn-sm text-start" onclick="window.NetxComponents.cambiarRolDemo('Coordinador')">
-                  <i class="bi bi-clock-history me-2"></i> Brayan Reyes (Coordinador)
-                </button>
-                <button class="btn btn-outline-success btn-sm text-start" onclick="window.NetxComponents.cambiarRolDemo('Miembro')">
-                  <i class="bi bi-person me-2"></i> Juan Pérez (Miembro)
-                </button>
-              </div>
-            </div>
           </div>
 
           <!-- Columna Derecha: Métricas Personales y Formulario -->

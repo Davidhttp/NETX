@@ -43,4 +43,14 @@ Con las mismas variables y una BD desechable con el seed de tres usuarios:
 node tests/diseno-oceano.e2e.cjs
 ```
 
-Comprueba búsqueda sin acentos, filtros combinados y por usuario, detalle con enlaces de contacto, progreso del formulario, cuota semanal, tema persistente, navegación móvil y movimiento reducido. Compara los colores rojo/verde/amarillo antes y después de activar la hoja nueva: deben ser idénticos. Crea ejemplos ficticios con identificadores únicos. Las capturas sustituyen únicamente la respuesta GET del navegador de pruebas para mostrar esos ejemplos sin los sufijos técnicos; no modifican los registros de la página normal ni representan clientes reales.
+Comprueba búsqueda sin acentos, filtros combinados y por usuario, detalle con enlaces de contacto, progreso del formulario, cuota semanal, tema persistente, navegación móvil y movimiento reducido. Compara los fondos rojo/verde/amarillo antes y después de activar la hoja nueva: deben ser idénticos. Los tonos del texto pueden oscurecerse para garantizar legibilidad. Crea ejemplos ficticios con identificadores únicos. Las capturas sustituyen únicamente la respuesta GET del navegador de pruebas para mostrar esos ejemplos sin los sufijos técnicos; no modifican los registros de la página normal ni representan clientes reales.
+
+## Contraste de texto
+
+Instalar también `axe-core@4.10.3` junto a Playwright Core para evitar que npm quite la otra dependencia: `npm install --no-save --package-lock=false playwright-core@1.56.1 axe-core@4.10.3`.
+
+```powershell
+node tests/contraste.e2e.cjs
+```
+
+Usa las variables de conexión de las pruebas anteriores. No crea registros: revisa 19 vistas y diálogos con sesión de administrador, incluidos los indicadores de asistencia y membresía. Los casos con fondo de imagen, controles nativos o superposiciones se guardan para revisión manual cuando axe no puede determinar el fondo. El resultado es una comprobación de contraste de esas vistas, no una certificación completa de accesibilidad. Si se define `NETX_E2E_SCREENSHOTS`, guarda capturas y el informe JSON.

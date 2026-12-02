@@ -29,6 +29,7 @@
 
     <main class="app-main" id="contenido" tabindex="-1">
       <div class="container-fluid p-3 p-lg-4">
+        <div class="local-module-note" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Vista de demostración. Los cambios de este módulo se guardan solo en este navegador.</span></div>
 
         <!-- Encabezado de página -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center page-head gap-2">
@@ -38,10 +39,10 @@
             </p>
           </div>
           <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal"
-              data-bs-target="#modalNuevaReunion">
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" disabled
+              title="La programación de nuevas reuniones todavía no está implementada">
               <i class="bi bi-calendar-plus"></i>
-              <span>Programar Reunión</span>
+              <span>Programar reunión · En preparación</span>
             </button>
             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal"
               data-bs-target="#modalAgregarInvitado">
@@ -52,10 +53,10 @@
         </div>
 
         <!-- Tarjeta de la Reunión Actual -->
-        <div class="card p-3 p-md-4 mb-4 border-primary-subtle bg-light">
+        <div class="session-overview card p-3 p-md-4 mb-4 border-primary-subtle bg-light">
           <div class="row align-items-center">
             <div class="col-12 col-md-8">
-              <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="session-meta d-flex align-items-center gap-2 mb-2">
                 <span class="badge bg-success">Reunión #38 en Curso</span>
                 <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>Martes 27 de Octubre, 2026</span>
                 <span class="text-muted small"><i class="bi bi-clock me-1"></i>08:00 AM - 09:30 AM</span>
@@ -67,6 +68,8 @@
               </div>
             </div>
             <div class="col-12 col-md-4 mt-3 mt-md-0 text-md-end">
+              <img class="session-image" src="assets/img/espacio-reunion.png" alt="Espacio genérico de reunión; imagen ilustrativa" width="176" height="98" loading="lazy" decoding="async">
+              <div class="small text-muted mb-2">Imagen ilustrativa</div>
               <div class="d-flex flex-wrap justify-content-md-end gap-2">
                 <span class="badge bg-white text-dark border p-2">
                   <i class="bi bi-people text-primary me-1"></i> 8 Miembros Registrados

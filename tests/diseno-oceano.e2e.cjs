@@ -71,7 +71,7 @@ if (!base || !password || process.env.NETX_E2E_DISPOSABLE !== '1') throw new Err
     await page.locator('#limpiarFiltros').click();
     await page.locator('#buscarReferidos').fill(`${stamp}`);
 
-    // Colores de estados exactamente iguales al CSS anterior.
+    // Fondos rojo/verde/amarillo conservados; texto oscurecido cuando hace falta legibilidad.
     await page.evaluate(() => {
       const sample = document.createElement('div'); sample.id = 'status-test';
       sample.innerHTML = '<span class="text-success">Éxito</span><span class="text-danger">Error</span><span class="text-warning">Aviso</span><span class="badge bg-success">Ganado</span><span class="badge bg-danger">Urgente</span><span class="badge bg-warning">Oportunidad</span>';
@@ -80,7 +80,7 @@ if (!base || !password || process.env.NETX_E2E_DISPOSABLE !== '1') throw new Err
     const colores = () => page.locator('#status-test > *').evaluateAll(els => els.map(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]));
     const nuevos = await colores();
     await page.locator('link[href="assets/css/oceano.css"]').evaluate(el => { el.disabled = true; });
-    assert.deepEqual(await colores(), nuevos, 'Rojo, verde y amarillo se conservan');
+    assert.deepEqual((await colores()).map(c => c[1]), nuevos.map(c => c[1]), 'Fondos rojo, verde y amarillo se conservan');
     await page.locator('link[href="assets/css/oceano.css"]').evaluate(el => { el.disabled = false; });
     await page.locator('#status-test').evaluate(el => el.remove());
 
@@ -136,6 +136,6 @@ if (!base || !password || process.env.NETX_E2E_DISPOSABLE !== '1') throw new Err
       assert.equal(await p.locator('.pipeline-card').first().evaluate(el => getComputedStyle(el).animationName), 'none');
     });
     assert.deepEqual(errors, [], 'Sin errores de JavaScript');
-    console.log('PASS Océano: búsqueda, filtros combinados, cuota real, ficha y contacto, progreso del formulario, tema persistente, colores de estado sin cambios, móvil y movimiento reducido.');
+    console.log('PASS Océano: búsqueda, filtros combinados, cuota real, ficha y contacto, progreso del formulario, tema persistente, fondos de estado conservados, móvil y movimiento reducido.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

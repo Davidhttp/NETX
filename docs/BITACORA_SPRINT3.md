@@ -68,6 +68,30 @@ Esta bitácora registra trabajo efectivamente realizado durante la asistencia a 
 
 ## Pendientes para el cierre formal
 
+### Revisión visual adicional: contraste y diseño minimalista (propuesta local)
+
+Solicitud del usuario: corregir letras blancas ilegibles, revisar la legibilidad de todos los textos, simplificar la presentación, agregar imágenes discretas y verificar qué está conectado a MySQL. **El usuario indicó expresamente que esta revisión debe quedar solo como vista previa: sin publicar, fusionar ni crear un commit hasta que la revise.** Los cambios siguientes están sin commit en `design/minimal-contraste`, sobre el commit anterior `b9fbccd`.
+
+- Causa corregida: `badge-presente`, `badge-suplente`, `badge-inasistencia`, `badge-activo`, `badge-suspendido` y `badge-baja` se usaban sin definición. Se agregaron fondos y texto contrastante para asistencia y membresía.
+- Se mantienen las familias y fondos de estado verde, rojo y amarillo. Se oscurecen los textos tenues sobre fondos claros, incluidos amarillo, cian, gris y verde; se corrige la legibilidad de botones de contorno, avatares, placeholders y textos secundarios sobre azul marino.
+- Se verifica el contraste de texto con axe-core 4.10.3 en 19 vistas/diálogos, además de revisión visual. Referencia: [W3C, contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), 4.5:1 para texto normal y 3:1 para texto grande. No se declara una certificación integral WCAG ni una garantía para todas las condiciones de uso.
+- Minimalismo: fondo neutro, encabezado marino sólido, eliminación de gradientes decorativos, sombras reducidas, cuota semanal blanca más compacta y textos más directos. La navegación y las seis fases se mantienen.
+- Se mantienen animaciones cortas de desplazamiento, sin desvanecer el texto ni usar pulsaciones continuas. Se respeta movimiento reducido.
+- Imagen generada con ImageGen: espacio genérico de reunión, integrada localmente en el acceso y como miniatura en Reuniones. No es la fotografía de la sede del capítulo; la miniatura se identifica como ilustrativa. No lleva texto encima. Archivo `frontend/assets/img/espacio-reunion.png`, con texto alternativo y dimensiones de reserva.
+- Verificación de persistencia documentada en [FUNCIONALIDAD_ACTUAL.md](FUNCIONALIDAD_ACTUAL.md): autenticación y referidos usan servidor/MySQL. Los demás módulos siguen siendo prototipos locales o ejemplos; no se ha realizado una migración de todo el sistema.
+- Avisos discretos de demostración en los módulos locales para no confundirlos con datos guardados en servidor. El Dashboard identifica sus cifras como ejemplos.
+- Se deshabilita “Programar reunión” porque apuntaba a un modal que no existe en esta rama, y se marca “En preparación”. Se retira del perfil el selector de cambio de rol de demo que llamaba una función inexistente. Los permisos reales siguen dependiendo de PHP.
+- Se conservan los archivos ZIP/bundle de entregas previas. Esta revisión no se incorpora a esos paquetes ni a un commit mientras esté pendiente la decisión del usuario.
+- Resultado final de esta revisión: prueba de contraste sin fallos automáticos en 19 vistas/diálogos, CP-12 y CP-13 aprobados contra MySQL de pruebas y prueba de interacciones/móvil aprobada. Los elementos que axe no puede resolver automáticamente constan en el informe para revisión manual. Se confirmó que no hay archivos preparados para commit y que el último commit sigue siendo `b9fbccd`; no hubo push ni fusión.
+
+### Cierre de equipo pendiente
+
+### Autorización de publicación experimental · 2 de diciembre de 2026
+
+El usuario autorizó subir la versión actual exclusivamente como una rama experimental, y prohibió expresamente fusionarla con `main`. El nombre solicitado fue “VERSION EXPERMIENTAL”; como Git no admite espacios en una rama, se usa `VERSION-EXPERMIENTAL`, conservando la escritura solicitada. Esta autorización reemplaza la restricción anterior de mantener esta revisión sin commit. Se incluye el frontend actual, sus pruebas, la imagen ilustrativa y la documentación, excluyendo `.env`, credenciales y datos de las bases locales. La creación de un commit o rama local no implica que la publicación remota haya terminado; se confirma después por el ref remoto.
+
+### Pendientes formales del equipo
+
 1. Habilitar escritura de la conexión o publicar con un Git autenticado; revisar y fusionar PR con Diego/David.
 2. Aceptación CP-12/CP-13 por el PO y revisión de la propuesta visual por el usuario.
 3. Actualizar etiquetas, prioridad, estimación y tablero de #28/#29 según aceptación del equipo.
