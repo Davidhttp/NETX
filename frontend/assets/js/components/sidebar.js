@@ -79,7 +79,7 @@
                aria-label="Menú principal de navegación">
           <div class="offcanvas-header d-lg-none border-bottom p-3">
             <span class="brand text-primary fw-bold fs-5">
-              <span class="brand-mark me-2" aria-hidden="true">N</span> NETX
+              <span class="brand-mark me-2" aria-hidden="true"><img src="assets/img/netx-symbol.svg" alt=""></span> NETX
             </span>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                     data-bs-target="#sidebar" aria-label="Cerrar menú"></button>

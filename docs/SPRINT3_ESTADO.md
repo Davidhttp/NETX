@@ -48,4 +48,4 @@ PHP 8.4.27 con `pdo_mysql` y `mbstring`, MySQL Community 8.0.46 en una instancia
 
 ## Seguimiento visual posterior
 
-Pendiente elegir una dirección visual con Brayan y después ajustar paleta, tipografía, sombras, bordes e identidad NETX conservando la estructura. No se incluye una paleta nueva ni un logotipo en este cambio.
+Actualización del 1 de diciembre de 2026: Brayan autorizó el rediseño visual con azules, aqua, cian y blanco, conservando los colores de los estados. Implementado en la rama local `design/oceano-referidos`. Se conservan las seis fases y la navegación; se agregan búsqueda, filtros, ficha de contacto y progreso. El detalle de todas las intervenciones se registra en [BITACORA_SPRINT3.md](BITACORA_SPRINT3.md). La aprobación técnica no se presenta como una validación del PO.

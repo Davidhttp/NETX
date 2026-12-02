@@ -1,9 +1,8 @@
 /**
  * NETX · header.js
  * Componente web <netx-header>
- * Encabezado universal oficial de NETX con fondo azul institucional (#1F4E79),
- * logotipo, Capítulo Morelia con indicador activo, notificaciones y menú de usuario
- * con avatar interactivo (Diego Uriel Méndez Rodríguez), carga de foto y temas.
+ * Identidad Océano: monograma SVG, navegación marina, avatar y acentos azules/aqua.
+ * La personalización de marca no altera los colores semánticos de los estados.
  */
 (() => {
   'use strict';
@@ -15,9 +14,15 @@
   };
 
   // Aplicar tema guardado al cargar
-  const savedTheme = localStorage.getItem('netx_theme_color') || '#1F4E79';
-  document.documentElement.style.setProperty('--netx-primary', savedTheme);
-  document.documentElement.style.setProperty('--primary-color', savedTheme);
+  const THEMES = [['#1459cb', 'Azul NETX'], ['#102b46', 'Azul marino'], ['#087f8c', 'Aqua'], ['#087f9c', 'Cian profundo']];
+  const storedTheme = localStorage.getItem('netx_theme_oceano');
+  const savedTheme = THEMES.some(([color]) => color === storedTheme) ? storedTheme : '#1459cb';
+  const aplicarTokensTema = (color) => {
+    const root = document.documentElement;
+    root.style.setProperty('--netx-primary', color);
+    root.style.setProperty('--bs-primary-rgb', [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).join(', '));
+  };
+  aplicarTokensTema(savedTheme);
 
   class NetxHeader extends HTMLElement {
     connectedCallback() {
@@ -64,7 +69,7 @@
 
             <!-- Logotipo Oficial NETX -->
             <a class="navbar-brand brand" href="index.html" title="Inicio NETX">
-              <span class="brand-mark" aria-hidden="true">N</span>
+              <span class="brand-mark" aria-hidden="true"><img src="assets/img/netx-symbol.svg" alt=""></span>
               <span class="brand-text">NETX</span>
             </a>
 
@@ -245,49 +250,10 @@
               </div>
               <div class="modal-body p-4">
                 <p class="text-muted small mb-3">
-                  Selecciona una de las combinaciones ejecutivas inspiradas en Apple o elige un color libre para adaptar la interfaz a tu preferencia.
+                  Elige tu acento azul o aqua. Los colores de alerta y de los estados se mantienen.
                 </p>
-                <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded-3">
-                  <div class="fw-semibold text-dark small">Selector Libre:</div>
-                  <input type="color" id="netxColorPickerNative" value="${savedTheme}" style="width: 38px; height: 38px; border: none; background: transparent; cursor: pointer;" onchange="window.NetxComponents.aplicarColorTema(this.value)">
-                </div>
-                <div class="small fw-semibold text-muted mb-2">Paletas Ejecutivas Sugeridas:</div>
                 <div class="d-grid gap-2">
-                  <button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center justify-content-between p-2 rounded-3 text-start" onclick="window.NetxComponents.aplicarColorTema('#1F4E79')">
-                    <span class="d-flex align-items-center gap-2">
-                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #1F4E79; display: inline-block;"></span>
-                      <strong>Azul Institucional NETX</strong>
-                    </span>
-                    <small class="text-muted">#1F4E79</small>
-                  </button>
-                  <button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center justify-content-between p-2 rounded-3 text-start" onclick="window.NetxComponents.aplicarColorTema('#0D6EFD')">
-                    <span class="d-flex align-items-center gap-2">
-                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #0D6EFD; display: inline-block;"></span>
-                      <strong>Zafiro Apple</strong>
-                    </span>
-                    <small class="text-muted">#0D6EFD</small>
-                  </button>
-                  <button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center justify-content-between p-2 rounded-3 text-start" onclick="window.NetxComponents.aplicarColorTema('#0F766E')">
-                    <span class="d-flex align-items-center gap-2">
-                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #0F766E; display: inline-block;"></span>
-                      <strong>Verde Esmeralda</strong>
-                    </span>
-                    <small class="text-muted">#0F766E</small>
-                  </button>
-                  <button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center justify-content-between p-2 rounded-3 text-start" onclick="window.NetxComponents.aplicarColorTema('#4338CA')">
-                    <span class="d-flex align-items-center gap-2">
-                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #4338CA; display: inline-block;"></span>
-                      <strong>Índigo Ejecutivo</strong>
-                    </span>
-                    <small class="text-muted">#4338CA</small>
-                  </button>
-                  <button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center justify-content-between p-2 rounded-3 text-start" onclick="window.NetxComponents.aplicarColorTema('#1F2937')">
-                    <span class="d-flex align-items-center gap-2">
-                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #1F2937; display: inline-block;"></span>
-                      <strong>Grafito Apple</strong>
-                    </span>
-                    <small class="text-muted">#1F2937</small>
-                  </button>
+                  ${THEMES.map(([color, label]) => `<button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center gap-3 p-3 text-start" onclick="window.NetxComponents.aplicarColorTema('${color}')"><span aria-hidden="true" style="width:24px;height:24px;border-radius:8px;background:${color}"></span><strong>${label}</strong></button>`).join('')}
                 </div>
               </div>
               <div class="modal-footer border-0 pt-0 px-4 pb-4">
@@ -398,12 +364,9 @@
   };
 
   window.NetxComponents.aplicarColorTema = (hexColor) => {
-    if (!hexColor) return;
-    localStorage.setItem('netx_theme_color', hexColor);
-    document.documentElement.style.setProperty('--netx-primary', hexColor);
-    document.documentElement.style.setProperty('--primary-color', hexColor);
-    const nativePicker = document.getElementById('netxColorPickerNative');
-    if (nativePicker) nativePicker.value = hexColor;
+    if (!THEMES.some(([color]) => color === hexColor)) return;
+    localStorage.setItem('netx_theme_oceano', hexColor);
+    aplicarTokensTema(hexColor);
     window.dispatchEvent(new CustomEvent('netx:theme-changed'));
   };
 })();

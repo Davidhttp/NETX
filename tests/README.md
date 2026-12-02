@@ -34,3 +34,13 @@ La prueba agrega registros con nombres únicos; no borra ni reinicia bases. Ejec
 - Casos con respuestas **simuladas**, separados de la aceptación MySQL: recuperación después de HTTP 500, validación HTTP 422 por campo, bloqueo de doble envío, lista sin receptores y redirección por HTTP 401.
 
 Estas pruebas técnicas no sustituyen la aprobación del Product Owner.
+
+## Diseño Océano e interacciones
+
+Con las mismas variables y una BD desechable con el seed de tres usuarios:
+
+```powershell
+node tests/diseno-oceano.e2e.cjs
+```
+
+Comprueba búsqueda sin acentos, filtros combinados y por usuario, detalle con enlaces de contacto, progreso del formulario, cuota semanal, tema persistente, navegación móvil y movimiento reducido. Compara los colores rojo/verde/amarillo antes y después de activar la hoja nueva: deben ser idénticos. Crea ejemplos ficticios con identificadores únicos. Las capturas sustituyen únicamente la respuesta GET del navegador de pruebas para mostrar esos ejemplos sin los sufijos técnicos; no modifican los registros de la página normal ni representan clientes reales.
