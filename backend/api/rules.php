@@ -7,7 +7,7 @@ if($_SERVER['REQUEST_METHOD']==='GET') json_out(['success'=>true,'reglas'=>netx_
 if($_SERVER['REQUEST_METHOD']!=='PUT') json_out(['success'=>false,'message'=>'Método no permitido.'],405);
 netx_require_role('administrador');
 $data=netx_body(); $rules=netx_rules();
-foreach(NETX_RULE_MAP as $key=>$map) $rules[$key]=netx_int($data[$key]??null,$key==='inasistenciasPermitidas'?0:1,$key==='duracionPitchSegundos'?3600:1000,$key);
+foreach(NETX_RULE_MAP as $key=>$map) $rules[$key]=netx_int($data[$key]??null,$key==='inasistenciasPermitidas'?0:1,$key==='inasistenciasPermitidas'?2:($key==='duracionPitchSegundos'?3600:1000),$key);
 foreach(['nombreCapitulo','sedeHabitual','horarioHabitual'] as $key) $rules[$key]=netx_field($data,$key,200);
 $db=netx_db(); $db->beginTransaction();
 foreach(NETX_RULE_MAP as $key=>[$name,$factor]) $db->prepare('UPDATE reglas_capitulo SET valor=? WHERE nombre=?')->execute([$rules[$key]/$factor,$name]);

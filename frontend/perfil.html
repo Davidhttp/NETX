@@ -199,6 +199,10 @@
       document.getElementById('perfilGiro').textContent = user.giro;
       document.getElementById('perfilFechaIngreso').textContent = user.fechaIngreso;
       document.getElementById('perfilOriginador').textContent = window.NetxStore.getMemberById(user.idMiembro)?.originador || 'Fundador';
+      const member=window.NetxStore.getMemberById(user.idMiembro);
+      let annual=document.getElementById('perfilMetaAnual');
+      if(!annual){annual=document.createElement('p');annual.id='perfilMetaAnual';annual.className='small mt-3';document.getElementById('perfilOriginador').parentElement.after(annual);}
+      annual.textContent=`Ingresos originados en últimos 12 meses: ${member?.ingresosOriginados12Meses || 0} / ${window.NetxStore.getRules().metaIngresoAnual} · ${(member?.ingresosOriginados12Meses || 0)>=window.NetxStore.getRules().metaIngresoAnual?'Meta cumplida':'Meta pendiente'}`;
 
       document.getElementById('perfilInputNombre').value = user.nombre;
       document.getElementById('perfilInputEmpresa').value = user.empresa;
@@ -212,7 +216,7 @@
       const misRecibidos = referidos.filter(r => r.receptorId === user.idMiembro).length;
       const ganadoCerrado = referidos
         .filter(r => r.receptorId === user.idMiembro && r.estado === 'Ganado')
-        .reduce((sum, r) => sum + (Number(r.montoGanado) || 0), 0);
+        .reduce((sum, r) => sum + Math.round((Number(r.montoGanado) || 0) * 100), 0) / 100;
 
       const meetings = window.NetxStore.getMeetings().filter(m => m.estado === 'Finalizada' && m.fecha >= (user.fechaIngreso || '0000-01-01'));
       const present = meetings.filter(m => window.NetxStore.getAttendance(m.id).some(a => a.miembroId === user.idMiembro && a.estado === 'Confirmada' && ['Presente','Suplente'].includes(a.tipo))).length;

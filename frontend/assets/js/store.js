@@ -59,11 +59,12 @@
     getReferrals:()=>state.referidos,
     getNotifications:()=>state.notificaciones,
     getAttendanceDistribution:()=>state.distribucionAsistencia,
+    getAttendanceMeeting:()=>state.reunionAsistencia||null,
     getStats() {
       const refs=state.referidos, monday=new Date();monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
       return {miembrosActivos:state.miembros.filter(m=>m.estatus==='Activo').length,
         reunionesRealizadas:state.reuniones.filter(m=>m.estado==='Finalizada').length,
-        referidosGenerados:refs.length, negocioGanadoTotal:refs.reduce((n,r)=>n+(r.estado==='Ganado'?Number(r.montoGanado):0),0),
+        referidosGenerados:refs.length, negocioGanadoTotal:refs.reduce((n,r)=>n+(r.estado==='Ganado'?Math.round(Number(r.montoGanado)*100):0),0)/100,
         referidosSemana:refs.filter(r=>new Date(r.fechaRegistro.replace(' ','T'))>=monday).length,
         ultimosReferidos:refs.filter(r=>!['Ganado','Perdido'].includes(r.estado)).slice(0,6)};
     }

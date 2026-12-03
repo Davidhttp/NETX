@@ -2,6 +2,10 @@
 
 Revisión: 2 de diciembre de 2026.
 
+**Referencia de alcance:** se completaron rotación automática, historial anual, reprogramación y seguimiento de originadores para ajustarse al MVP de la planeación entregada. Consulta [AUDITORIA_REQUISITOS.md](AUDITORIA_REQUISITOS.md) para la trazabilidad y los módulos financieros, disciplinarios y de auditoría que ese mismo plan difiere. No se modificaron los documentos originales. La aceptación formal sigue a cargo del PO.
+
+**Negocio ganado:** en Referidos, el botón Registrar negocio ganado permite al receptor o administrador cerrar un referido con monto real. Ver desglose explica qué registros suman el total. El Dashboard enlaza a este historial. Sin ventas cerradas el total permanece en cero; no se generan ingresos ficticios.
+
 ## Alcance implementado
 
 | Módulo | Implementación en esta rama |

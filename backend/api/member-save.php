@@ -23,9 +23,8 @@ if(!$self) {
  if(!$category||!$rolId||!in_array($status,['Activo','Suspendido','Baja'],true)) json_out(['success'=>false,'message'=>'Giro, rol o estatus inválido.'],422);
  $date=netx_field($data,'fechaIngreso',10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
  if(!$dt||$dt->format('Y-m-d')!==$date||$date>date('Y-m-d')) json_out(['success'=>false,'message'=>'Fecha de ingreso inválida.'],422);
- $origin=null; $originName=netx_field($data,'originador',100,false);
- if($originName!==''&&$originName!=='Fundador') {
-  $originId=(int)($data['originadorId']??0);
+  $origin=null; $originName=netx_field($data,'originador',100,false);$originId=(int)($data['originadorId']??0);
+  if($originId>0||($originName!==''&&$originName!=='Fundador')) {
   $st=$db->prepare($originId?'SELECT id_miembro FROM miembros WHERE id_miembro=?':'SELECT id_miembro FROM miembros WHERE nombre=?');$st->execute([$originId?:$originName]);$origin=$st->fetchColumn();
   if(!$origin||(int)$origin===$id) json_out(['success'=>false,'message'=>'Originador inválido.'],422);
  }

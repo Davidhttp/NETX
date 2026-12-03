@@ -3,7 +3,10 @@ declare(strict_types=1);
 require_once __DIR__.'/_bootstrap.php';
 require_once __DIR__.'/../domain.php';
 $user=netx_require_login(); $method=$_SERVER['REQUEST_METHOD'];
-if($method==='GET') json_out(['success'=>true,'reuniones'=>netx_meetings()]);
+if($method==='GET') {
+ if(($_GET['action']??'')==='rotation') json_out(['success'=>true,'ponentes'=>array_slice(netx_rotation((int)($_GET['exclude']??0)),0,netx_rules()['presentacionesPorReunion'])]);
+ json_out(['success'=>true,'reuniones'=>netx_meetings()]);
+}
 if(!in_array($method,['POST','PATCH'],true)) json_out(['success'=>false,'message'=>'Método no permitido.'],405);
 netx_require_role('administrador','coordinador'); $data=netx_body();$db=netx_db();
 $id=(int)($data['id']??0); $old=null;
@@ -29,8 +32,11 @@ if(($data['action']??'')==='guest') {
  $agenda=$data['ordenDelDia']??[];if(!is_array($agenda)||count($agenda)>30) json_out(['success'=>false,'message'=>'Agenda inválida.'],422);
  $agenda=array_map(fn($line)=>netx_field(['line'=>$line],'line',300),$agenda);
  $cap=$data['capacitacion']??[];$cap=['tema'=>netx_field($cap,'tema',150,false),'instructor'=>netx_field($cap,'instructor',100,false)];
- $speakers=$data['ponentesPrincipales']??[];
+ $speakers=($data['rotacionAutomatica']??false)===true?[]:($data['ponentesPrincipales']??[]);
  if(!is_array($speakers)||count($speakers)>netx_rules()['presentacionesPorReunion']) json_out(['success'=>false,'message'=>'Se excede el número de presentaciones permitido.'],422);
+ // Serializa las asignaciones para que dos altas simultáneas no tomen el mismo turno.
+ $db->beginTransaction();$db->query('SELECT id FROM configuracion_capitulo WHERE id=1 FOR UPDATE')->fetch();
+ if($old) { $st=$db->prepare('SELECT estado,datos FROM reuniones WHERE id=? FOR UPDATE');$st->execute([$id]);$locked=$st->fetch();if($locked['estado']==='Finalizada') json_out(['success'=>false,'message'=>'La reunión ya está finalizada.'],409);$previous=json_decode($locked['datos'],true); }
  $seen=[];$clean=[];
  foreach($speakers as $speaker) {
   $mid=netx_int($speaker['miembroId']??null,1,PHP_INT_MAX,'ponente');
@@ -38,8 +44,14 @@ if(($data['action']??'')==='guest') {
   if(!$name||in_array($mid,$seen,true)) json_out(['success'=>false,'message'=>'Ponente inválido o repetido.'],422);
   $clean[]=['miembroId'=>$mid,'nombre'=>$name,'tema'=>netx_field($speaker,'tema',200)];$seen[]=$mid;
  }
+ foreach(netx_rotation($id) as $candidate) {
+  if(count($clean)>=netx_rules()['presentacionesPorReunion']) break;
+  if(!in_array($candidate['miembroId'],$seen,true)) {$clean[]=$candidate;$seen[]=$candidate['miembroId'];}
+ }
+ if(count($clean)!==netx_rules()['presentacionesPorReunion']) json_out(['success'=>false,'message'=>'No hay suficientes socios activos para completar las presentaciones. Registra socios antes de programar.'],422);
  $previous=array_replace($previous,['ordenDelDia'=>$agenda,'capacitacion'=>$cap,'ponentesPrincipales'=>$clean]);
  if($old) $db->prepare('UPDATE reuniones SET fecha=?,hora_inicio=?,hora_fin=?,sede=?,estado=?,datos=? WHERE id=?')->execute([$fecha,$inicio,$fin,$sede,$estado,json_encode($previous,JSON_UNESCAPED_UNICODE),$id]);
  else { $db->prepare('INSERT INTO reuniones(fecha,hora_inicio,hora_fin,sede,estado,datos) VALUES(?,?,?,?,?,?)')->execute([$fecha,$inicio,$fin,$sede,$estado,json_encode($previous,JSON_UNESCAPED_UNICODE)]);$id=(int)$db->lastInsertId(); }
+ $db->commit();
 }
 json_out(['success'=>true,'id'=>$id],$old?200:201);

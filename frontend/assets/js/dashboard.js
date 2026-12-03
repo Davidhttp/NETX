@@ -12,11 +12,11 @@
   text('heroCurrentDate',new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'}));
   text('statMiembrosCount',stats.miembrosActivos);text('statSesionesCount',stats.reunionesRealizadas);
   text('statReferidosCount',stats.referidosGenerados);text('statGncTotal',money(stats.negocioGanadoTotal));text('statSemana',stats.referidosSemana);
-  document.getElementById('tablaReferidosDashboard').innerHTML=stats.ultimosReferidos.map(r=>`<tr><td>#${r.id}</td><td>${esc(r.generadorNombre)}</td><td>${esc(r.receptorNombre)}</td><td>${esc(r.prospectoNombre)}<br><small>${esc(r.prospectoEmpresa)}</small></td><td>${esc(r.estado)}</td><td class="text-end">—</td></tr>`).join('')||'<tr><td colspan="6" class="text-muted py-4">No hay oportunidades activas.</td></tr>';
+  document.getElementById('tablaReferidosDashboard').innerHTML=stats.ultimosReferidos.map(r=>`<tr><td>#${r.id}</td><td>${esc(r.generadorNombre)}</td><td>${esc(r.receptorNombre)}</td><td>${esc(r.prospectoNombre)}<br><small>${esc(r.prospectoEmpresa)}</small></td><td>${esc(r.estado)}</td><td class="text-end">${esc(String(r.fechaRegistro).slice(0,10))}</td></tr>`).join('')||'<tr><td colspan="6" class="text-muted py-4">No hay oportunidades activas.</td></tr>';
   const counts={};store.getReferrals().forEach(r=>{const key=r.giroReceptor||'Sin categoría';counts[key]=(counts[key]||0)+1;});
   const categories=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const distribution=store.getAttendanceDistribution(),labels=['Presente','Suplente','Inasistencia','Pendiente','Sin registro'];
-  const latest=store.getMeetings()[0];const total=labels.reduce((n,k)=>n+(distribution[k]||0),0);
+  const latest=store.getAttendanceMeeting();const total=labels.reduce((n,k)=>n+(distribution[k]||0),0);
   text('statAsistencia',total?Math.round(((distribution.Presente||0)+(distribution.Suplente||0))/total*100)+'%':'—');
   text('chartSessionLabel',latest?`Reunión #${latest.id} · ${latest.fecha}`:'Sin reuniones registradas');text('chartSessionState',latest?.estado||'Sin sesión');
   document.getElementById('chartCategoriasEmpty').classList.toggle('d-none',categories.length>0);

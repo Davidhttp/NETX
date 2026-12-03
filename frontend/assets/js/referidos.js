@@ -118,7 +118,7 @@ function mostrarErrorReferido(mensaje, errores = {}) {
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const primerNombre = (n) => String(n || '').split(' ')[0];
-const pesos = (n) => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 2 });
+const pesos = (n) => Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** fetch JSON con la cookie de sesión. Lanza Error con el mensaje del servidor. */
 async function api(url, opciones = {}) {
@@ -163,6 +163,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('selectReceptor').addEventListener('change', limpiarErroresReferido);
   document.getElementById('reintentarReferidos').addEventListener('click', cargarReferidos);
   document.getElementById('formNegocioGanado').addEventListener('submit', guardarGanadoHandler);
+  document.getElementById('btnRegistrarGanado').addEventListener('click', () => abrirRegistroGanado());
+  document.getElementById('ganadoReferidoSelect').addEventListener('change', actualizarSociosGanado);
+  document.getElementById('btnHistorialGanados').addEventListener('click', () => mostrarHistorialGanados(document.getElementById('historialGanados').hidden));
+  if (new URLSearchParams(location.search).get('ver') === 'ganados') mostrarHistorialGanados(true);
 
   // Si se cancela el modal de "Ganado", la tarjeta vuelve a su fase real.
   document.getElementById('modalNegocioGanado').addEventListener('hidden.bs.modal', renderizarTableroEmbudo);
@@ -246,6 +250,8 @@ async function cargarReferidos() {
     estado.className = 'alert alert-danger py-2';
     mensaje.textContent = 'No se pudieron cargar los referidos: ' + err.message;
     document.getElementById('textoCuota').textContent = 'Avance no disponible. Reintenta cargar los referidos.';
+    document.getElementById('totalNegociosGanados').textContent = 'No disponible';
+    document.getElementById('btnRegistrarGanado').disabled = true;
     reintentar.classList.remove('d-none');
   } finally {
     cargandoReferidos = false;
@@ -254,6 +260,7 @@ async function cargarReferidos() {
 }
 
 function renderizarTableroEmbudo() {
+  renderizarNegociosGanados();
   const columnas = {
     'Referido': document.getElementById('lista-Referido'),
     'Contacto': document.getElementById('lista-Contacto'),
@@ -356,11 +363,52 @@ function actualizarCache(ref) {
   renderizarTableroEmbudo();
 }
 
+function mostrarHistorialGanados(visible) {
+  document.getElementById('historialGanados').hidden = !visible;
+  const button = document.getElementById('btnHistorialGanados');
+  button.setAttribute('aria-expanded', String(visible));
+  button.textContent = visible ? 'Ocultar desglose' : 'Ver desglose';
+}
+
+function renderizarNegociosGanados() {
+  const ganados = referidosCache.filter(r => r.estado === 'Ganado');
+  ganados.sort((a,b) => String(b.fechaActualizacion || '').localeCompare(String(a.fechaActualizacion || '')) || b.id-a.id);
+  const total = ganados.reduce((sum,r) => sum + Math.round(Number(r.montoGanado)*100),0)/100;
+  document.getElementById('totalNegociosGanados').textContent = `$${pesos(total)} MXN`;
+  document.getElementById('cantidadNegociosGanados').textContent = `${ganados.length} ${ganados.length===1?'negocio registrado':'negocios registrados'}`;
+  document.getElementById('totalHistorialGanados').textContent = `$${pesos(total)}`;
+  document.getElementById('btnRegistrarGanado').disabled = false;
+  const table = document.getElementById('tablaGanados');
+  table.innerHTML = ganados.map(r => `<tr><td><strong>#${r.id} · ${esc(r.prospectoEmpresa)}</strong><br>${esc(r.prospectoNombre)}</td><td>${esc(r.generadorNombre)}</td><td>${esc(r.receptorNombre)}</td><td>${esc(String(r.fechaActualizacion || '').replace('T',' ').slice(0,16))}</td><td class="text-end fw-bold">$${pesos(r.montoGanado)}</td><td><button class="btn btn-sm btn-outline-primary" data-ref-detail="${r.id}">Ver detalle</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-muted py-3">Todavía no hay negocios ganados. Este total se llena al cerrar un referido y capturar su monto.</td></tr>';
+  table.querySelectorAll('[data-ref-detail]').forEach(button => button.addEventListener('click', () => abrirDetalleReferido(Number(button.dataset.refDetail))));
+}
+
+function actualizarSociosGanado() {
+  const id = Number(document.getElementById('ganadoReferidoSelect').value);
+  document.getElementById('ganadoReferidoId').value = id || '';
+  const ref = referidosCache.find(r => r.id === id);
+  document.getElementById('ganadoSocios').textContent = ref ? `Generó el contacto: ${ref.generadorNombre}. Recibió la oportunidad: ${ref.receptorNombre}. Fase actual: ${ref.estado}.` : '';
+}
+
+function abrirRegistroGanado(id = null) {
+  const abiertos = referidosCache.filter(r => !['Ganado','Perdido'].includes(r.estado) && (soyAdmin() || r.receptorId === miIdMiembro()));
+  const select = document.getElementById('ganadoReferidoSelect');
+  select.replaceChildren(new Option('Selecciona el referido…',''));
+  abiertos.forEach(r => select.add(new Option(`#${r.id} · ${r.prospectoEmpresa} · ${r.prospectoNombre}`,String(r.id))));
+  select.value = abiertos.some(r => r.id === id) ? String(id) : '';
+  const amount = document.getElementById('montoGanadoInput');
+  amount.value = '';amount.disabled = abiertos.length === 0;
+  document.querySelector('#formNegocioGanado button[type=submit]').disabled = abiertos.length === 0;
+  const error = document.getElementById('ganadoError');
+  error.classList.toggle('d-none', abiertos.length > 0);
+  error.textContent = abiertos.length ? '' : 'No tienes referidos abiertos que puedas cerrar. Primero registra un referido; solo su receptor o un administrador puede registrar la venta.';
+  actualizarSociosGanado();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNegocioGanado')).show();
+}
+
 async function cambiarFaseSelect(referidoId, nuevaFase) {
   if (nuevaFase === 'Ganado') {
-    document.getElementById('ganadoReferidoId').value = referidoId;
-    document.getElementById('montoGanadoInput').value = '';
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNegocioGanado')).show();
+    abrirRegistroGanado(referidoId);
     return;
   }
   if (nuevaFase === 'Perdido') {
@@ -388,6 +436,8 @@ async function guardarGanadoHandler(e) {
   e.preventDefault();
   const refId = Number(document.getElementById('ganadoReferidoId').value);
   const monto = Number(document.getElementById('montoGanadoInput').value);
+  const error = document.getElementById('ganadoError');
+  error.classList.add('d-none');
   const boton = e.submitter;
   if (boton) boton.disabled = true;
 
@@ -397,10 +447,13 @@ async function guardarGanadoHandler(e) {
       body: JSON.stringify({ id: refId, estado: 'Ganado', montoGanado: monto })
     });
     referidosCache = referidosCache.map(r => r.id === referido.id ? referido : r);
+    renderizarNegociosGanados();
+    window.NetxStore.refresh().catch(() => {});
     bootstrap.Modal.getInstance(document.getElementById('modalNegocioGanado'))?.hide();  // re-renderiza al cerrarse
     window.NetxAlert(`¡Negocio Ganado por $${pesos(monto)} MXN registrado exitosamente!`);
   } catch (err) {
-    window.NetxAlert(esc(err.message), 'danger');
+    error.textContent = err.message;
+    error.classList.remove('d-none');
   } finally {
     if (boton) boton.disabled = false;
   }

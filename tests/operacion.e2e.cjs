@@ -54,7 +54,7 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requ
    }
   }
   await page.goto(`${base}/frontend/miembros.html`);assert.equal(await page.locator('#tablaMiembros script').count(),0);
-  await page.goto(`${base}/frontend/reuniones.html?id=${rid}`);await page.getByRole('button',{name:'Programar reunión',exact:true}).click();await page.locator('#meetingDate').fill(today());await page.locator('#meetingVenue').fill('Alta desde formulario');await page.locator('#formReunion button[type=submit]').click();await page.locator('#modalReunion').waitFor({state:'hidden'});
+  await page.goto(`${base}/frontend/reuniones.html?id=${rid}`);await page.getByRole('button',{name:'Programar reunión',exact:true}).click();await page.locator('#meetingDate').fill(today());await page.locator('#meetingVenue').fill('Alta desde formulario');await page.locator('#formReunion button[type=submit]').click();await page.locator('#modalReunion').waitFor({state:'hidden'}).catch(async error=>{throw Error(error.message+' · '+await page.locator('#meetingError').textContent()+' · '+JSON.stringify(await page.locator('#formReunion').evaluate(f=>[...f.elements].filter(e=>e.validity&&!e.validity.valid).map(e=>({id:e.id,error:e.validationMessage})))));});
   await page.reload();assert.match(await page.locator('#reunionSede').textContent(),/Alta desde formulario/);
   assert.deepEqual(errors,[]);await api(admin,'rules.php','PUT',{...rules,cuotaReferidosSemanal:2});
   await api(admin,'logout.php','POST',{});await api(admin,'state.php','GET',undefined,401);

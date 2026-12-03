@@ -550,6 +550,10 @@
             <span class="fw-semibold text-primary">${esc(m.originador || 'Fundador')}</span>
           </li>
           <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-muted">Ingresos originados en últimos 12 meses:</span>
+            <span class="fw-semibold">${m.ingresosOriginados12Meses || 0} / ${window.NetxStore.getRules().metaIngresoAnual} · ${(m.ingresosOriginados12Meses || 0) >= window.NetxStore.getRules().metaIngresoAnual ? 'Meta cumplida' : 'Meta pendiente'}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
             <span class="text-muted">Asistencias consecutivas:</span>
             <span class="badge bg-success">${m.asistenciasConsecutivas || 0} sesiones</span>
           </li>

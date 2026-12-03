@@ -27,7 +27,9 @@ function netx_rules(): array {
 }
 function netx_members(): array {
  $rows=netx_db()->query('SELECT m.*,c.nombre AS giro,u.correo,u.id_rol,r.nombre AS rol,o.nombre AS originador FROM miembros m JOIN categorias c ON c.id_categoria=m.id_categoria LEFT JOIN usuarios u ON u.id_usuario=m.id_usuario LEFT JOIN roles r ON r.id_rol=u.id_rol LEFT JOIN miembros o ON o.id_miembro=m.id_referido_por ORDER BY m.nombre')->fetchAll();
- $faltas=[]; $streaks=[];
+ $faltas=[]; $streaks=[];$originados=[];$rolling=[];$year=(int)date('Y');$today=date('Y-m-d');$since=date('Y-m-d',strtotime('-12 months'));
+ foreach($rows as $row) if($row['id_referido_por']!==null&&substr((string)$row['fecha_ingreso'],0,4)===(string)$year) $originados[(int)$row['id_referido_por']]=($originados[(int)$row['id_referido_por']]??0)+1;
+ foreach($rows as $row) if($row['id_referido_por']!==null&&$row['fecha_ingreso']>=$since&&$row['fecha_ingreso']<=$today) $rolling[(int)$row['id_referido_por']]=($rolling[(int)$row['id_referido_por']]??0)+1;
  foreach(netx_db()->query("SELECT m.id_miembro miembro_id,a.estado,a.tipo FROM miembros m JOIN reuniones re ON re.fecha>=COALESCE(m.fecha_ingreso,'1900-01-01') AND re.estado='Finalizada' LEFT JOIN asistencias a ON a.reunion_id=re.id AND a.miembro_id=m.id_miembro ORDER BY re.fecha DESC,re.hora_inicio DESC,re.id DESC") as $a) {
   $mid=(int)$a['miembro_id'];
   if(!isset($streaks[$mid])) $streaks[$mid]=['count'=>0,'stopped'=>false];
@@ -35,7 +37,7 @@ function netx_members(): array {
   if($a['estado']==='Confirmada'&&$a['tipo']==='Presente') $streaks[$mid]['count']++;
   else $streaks[$mid]['stopped']=true;
  }
- foreach(netx_db()->query("SELECT a.miembro_id, COUNT(*) total FROM asistencias a JOIN reuniones re ON re.id=a.reunion_id WHERE a.estado='Confirmada' AND a.tipo='Inasistencia' AND re.fecha>=DATE_SUB(CURDATE(),INTERVAL 12 MONTH) GROUP BY a.miembro_id") as $r) $faltas[(int)$r['miembro_id']]=(int)$r['total'];
+ foreach(netx_db()->query("SELECT m.id_miembro, COUNT(*) total FROM miembros m JOIN reuniones re ON re.estado='Finalizada' AND re.fecha BETWEEN GREATEST(COALESCE(m.fecha_ingreso,'1900-01-01'),DATE_SUB(CURDATE(),INTERVAL 12 MONTH)) AND CURDATE() LEFT JOIN asistencias a ON a.reunion_id=re.id AND a.miembro_id=m.id_miembro WHERE a.estado IS NULL OR a.estado<>'Confirmada' OR a.tipo='Inasistencia' GROUP BY m.id_miembro") as $r) $faltas[(int)$r['id_miembro']]=(int)$r['total'];
  return array_map(fn($m)=>[
   'id'=>(int)$m['id_miembro'],'idUsuario'=>$m['id_usuario']===null?null:(int)$m['id_usuario'],
   'nombre'=>$m['nombre'],'giro'=>$m['giro'],'empresa'=>$m['empresa']??'',
@@ -44,6 +46,8 @@ function netx_members(): array {
   'originador'=>$m['originador']??'Fundador','originadorId'=>$m['id_referido_por']===null?null:(int)$m['id_referido_por'],
   'faltasSinSuplente'=>$faltas[(int)$m['id_miembro']]??0,
   'asistenciasConsecutivas'=>$streaks[(int)$m['id_miembro']]['count']??0,
+  'ingresosOriginadosAnio'=>$originados[(int)$m['id_miembro']]??0,'anioMeta'=>$year,
+  'ingresosOriginados12Meses'=>$rolling[(int)$m['id_miembro']]??0,
   'avatar'=>mb_strtoupper(mb_substr($m['nombre'],0,1))
  ],$rows);
 }
@@ -54,6 +58,20 @@ function netx_meetings(): array {
    'horaInicio'=>substr($r['hora_inicio'],0,5),'horaFin'=>substr($r['hora_fin'],0,5),
    'sede'=>$r['sede'],'estado'=>$r['estado']]);
  },netx_db()->query('SELECT * FROM reuniones ORDER BY fecha DESC,hora_inicio DESC,id DESC')->fetchAll());
+}
+// La cola usa todas las asignaciones vigentes: evita repetir al programar varias reuniones.
+function netx_rotation(int $exclude=0): array {
+ $members=array_values(array_filter(netx_members(),fn($m)=>$m['estatus']==='Activo'));
+ $last=[];
+ foreach(netx_meetings() as $meeting) {
+  if($meeting['id']===$exclude) continue;
+  foreach($meeting['ponentesPrincipales']??[] as $speaker) {
+   // Orden de asignación, no fecha de la sesión: también rota al programar fuera de orden.
+   $mid=(int)$speaker['miembroId'];$last[$mid]=max($last[$mid]??0,$meeting['id']);
+  }
+ }
+ usort($members,fn($a,$b)=>(($last[$a['id']]??0)<=>($last[$b['id']]??0))?:($a['id']<=>$b['id']));
+ return array_map(fn($m)=>['miembroId'=>$m['id'],'nombre'=>$m['nombre'],'tema'=>'Presentación de empresa'],$members);
 }
 function netx_attendance(): array {
  return array_map(fn($r)=>[

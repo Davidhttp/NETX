@@ -44,6 +44,17 @@
           </div>
         </div>
 
+        <section id="negociosGanados" class="card p-3 p-md-4 mb-4" aria-labelledby="tituloNegocios">
+          <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+            <div><h2 id="tituloNegocios" class="h5 fw-bold mb-1">Negocio ganado</h2><p class="small text-muted mb-2">Acumulado del capítulo: suma de los montos de referidos cerrados como Ganado.</p><strong id="totalNegociosGanados" class="fs-3 text-success">Consultando…</strong><span id="cantidadNegociosGanados" class="small text-muted ms-2"></span></div>
+            <div class="d-flex flex-wrap align-items-center gap-2"><button type="button" id="btnRegistrarGanado" class="btn btn-success"><i class="bi bi-trophy me-1" aria-hidden="true"></i>Registrar negocio ganado</button><button id="btnHistorialGanados" type="button" class="btn btn-outline-primary" aria-controls="historialGanados" aria-expanded="false">Ver desglose</button></div>
+          </div>
+          <p class="small text-muted mt-3 mb-0">Primero registra un referido. El socio receptor o un administrador puede cerrarlo como Ganado e indicar el monto real de la venta. Las oportunidades abiertas y los negocios perdidos no suman dinero.</p>
+          <div id="historialGanados" class="mt-3" hidden>
+            <div class="table-responsive"><table class="table align-middle small"><caption>Operaciones que forman el total de negocio ganado del capítulo. La fecha corresponde al registro del cierre.</caption><thead><tr><th>Folio / cliente</th><th>Socio generador</th><th>Socio receptor</th><th>Cierre registrado</th><th class="text-end">Monto MXN</th><th>Consulta</th></tr></thead><tbody id="tablaGanados"></tbody><tfoot><tr><th colspan="4">Total registrado</th><td id="totalHistorialGanados" class="fw-bold text-end"></td><td></td></tr></tfoot></table></div>
+          </div>
+        </section>
+
         <!-- Indicador de Cumplimiento de Cuota Semanal -->
         <section class="ref-quota" aria-labelledby="tituloCuota">
           <div class="quota-symbol" aria-hidden="true"><i class="bi bi-bullseye"></i></div>
@@ -247,12 +258,16 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow">
         <div class="modal-header bg-success text-white">
-          <h2 class="h5 modal-title fw-bold">¡Felicidades por Cerrar el Negocio! (GNC)</h2>
+          <h2 class="h5 modal-title fw-bold">Registrar negocio ganado</h2>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <form id="formNegocioGanado">
           <input type="hidden" id="ganadoReferidoId" value="">
           <div class="modal-body p-4">
+            <label for="ganadoReferidoSelect" class="form-label fw-semibold">Referido que se convirtió en venta *</label>
+            <select id="ganadoReferidoSelect" class="form-select mb-2" required></select>
+            <p id="ganadoSocios" class="small text-muted"></p>
+            <div id="ganadoError" class="alert alert-danger small d-none" role="alert"></div>
             <p class="small text-muted mb-3">
               Al registrar el negocio ganado, atribuyes formalmente el agradecimiento al socio generador del contacto y sumas al valor económico total del capítulo.
             </p>
@@ -262,10 +277,10 @@
               </label>
               <div class="input-group input-group-lg">
                 <span class="input-group-text bg-success-subtle text-success fw-bold">$</span>
-                <input type="number" class="form-control" id="montoGanadoInput" placeholder="Ej. 35000" min="1" step="100" required>
+                <input type="number" class="form-control" id="montoGanadoInput" placeholder="Ej. 35000.50" min="0.01" max="9999999999.99" step="0.01" required>
                 <span class="input-group-text bg-light small">MXN</span>
               </div>
-              <div class="form-text small text-muted">El monto debe ser estrictamente mayor a 0 MXN.</div>
+              <div class="form-text small text-muted">Captura el importe real en pesos mexicanos, mayor a cero y con hasta dos decimales. El cierre es definitivo.</div>
             </div>
           </div>
           <div class="modal-footer bg-light">

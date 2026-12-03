@@ -251,9 +251,9 @@ switch ($_SERVER['REQUEST_METHOD']) {
         $monto = 0.0;
         if ($estado === 'Ganado') {
             $monto = filter_var($body['montoGanado'] ?? null, FILTER_VALIDATE_FLOAT);
-            if ($monto === false || $monto <= 0 || $monto > 9999999999.99) {
+            if ($monto === false || !is_finite($monto) || $monto < 0.01 || $monto > 9999999999.99 || abs($monto - round($monto, 2)) > 0.000001) {
                 json_out(['success' => false, 'message' => 'Para registrar un negocio como Ganado debes capturar un monto mayor a 0.',
-                          'errores' => ['montoGanado' => 'Monto mayor a 0.']], 422);
+                          'errores' => ['montoGanado' => 'Mínimo $0.01 MXN y máximo dos decimales.']], 422);
             }
             $monto = round($monto, 2);
         }
