@@ -38,7 +38,7 @@
             <div class="input-group">
               <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
               <input type="email" class="form-control border-start-0 ps-0" id="emailInput"
-                     placeholder="ejemplo@correo.com" required value="admin@netx.com">
+                     placeholder="ejemplo@correo.com" required>
             </div>
           </div>
 
@@ -47,7 +47,7 @@
             <div class="input-group">
               <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
               <input type="password" class="form-control border-start-0 ps-0" id="passwordInput"
-                     placeholder="••••••••" required value="Netx2026*">
+                     placeholder="••••••••" required>
             </div>
           </div>
 
@@ -68,8 +68,8 @@
             <a href="#" class="small text-primary text-decoration-none ms-1 fw-semibold" onclick="alert('El registro de nuevos miembros lo realiza exclusivamente la Directiva del Capítulo.'); return false;">Solicita membresía</a>
           </div>
 
-          <!-- Selector rápido de prueba para evaluación docente / desarrollo -->
-          <div class="border-top pt-3 mt-3">
+          <!-- NETX_DEMO_START -->
+          <div id="demoAccess" class="border-top pt-3 mt-3">
             <div class="small fw-semibold text-muted mb-2 text-center text-md-start">Acceso Rápido para Pruebas:</div>
             <div class="d-flex flex-wrap gap-1 justify-content-center justify-content-md-start">
               <button type="button" class="btn btn-sm btn-outline-primary" onclick="autoLogin('admin@netx.com')">
@@ -83,6 +83,7 @@
               </button>
             </div>
           </div>
+          <!-- NETX_DEMO_END -->
         </form>
       </div>
 

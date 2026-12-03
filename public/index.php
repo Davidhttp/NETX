@@ -36,4 +36,7 @@ if($page!=='celular'){
  if($page!=='login'&&!$u){header('Location: /frontend/login.html',true,302);exit;}
  if($page!=='login'&&!netx_page_allowed($u['rolClave']??'',$page)){header('Location: /frontend/index.html?acceso=denegado',true,302);exit;}
 }
-header('Content-Type: text/html; charset=utf-8');header('Cache-Control: no-store');readfile($root.'/frontend/'.$page.'.html');
+header('Content-Type: text/html; charset=utf-8');header('Cache-Control: no-store');
+$html=file_get_contents($root.'/frontend/'.$page.'.html');
+if(netx_production()&&$page==='login')$html=preg_replace('/<!-- NETX_DEMO_START -->.*?<!-- NETX_DEMO_END -->/s','',$html);
+echo $html;

@@ -53,7 +53,7 @@
   });
 
   // Botones de "Acceso rápido para pruebas"
-  window.autoLogin = (email) => {
+  if (document.getElementById('demoAccess')) window.autoLogin = (email) => {
     document.getElementById('emailInput').value = email;
     document.getElementById('passwordInput').value = DEMO_PASSWORD;
     form.requestSubmit();
