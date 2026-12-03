@@ -20,16 +20,16 @@ Revisión: 2 de diciembre de 2026.
 
 Las preferencias de tema, foto y menú son locales al navegador. Los módulos operativos dejaron de guardar sus registros en localStorage. Los datos antiguos de demostración del navegador no se importan automáticamente a MySQL.
 
-## Estado de verificación: pendiente de integración PHP/MySQL
+## Estado de verificación: integración PHP/MySQL aprobada en GitHub Actions
 
 - Pasó el análisis sintáctico de 19 archivos PHP con php-parser y de los scripts JavaScript.
 - Se creó el esquema y la migración SQL en una base MySQL 8 aislada (`netx_operacion_schema_test`), sin tocar los datos de la base de uso.
 - Pasaron pruebas de formularios de miembros, perfil, reglas, reuniones y ponentes con respuestas de API **simuladas**; no prueban la persistencia PHP/MySQL.
 - Pasaron búsqueda, detalle, formulario de referidos, movimiento reducido, vistas móviles y auditoría automática de contraste en siete pantallas de la vista de diseño. Los fondos complejos y controles nativos mantienen revisión visual adicional.
-- **No se ejecutó la suite nueva de integración real:** Windows bloquea `C:\php\php.exe` mediante Control de aplicaciones. No se modificaron las protecciones del equipo.
-- `tests/operacion.e2e.cjs` y el workflow de integración están preparados para ejecutar pruebas reales contra una base desechable. No se presentan como aprobados antes de su ejecución.
+- **La ejecución en esta PC continúa bloqueada:** Windows bloquea `C:\php\php.exe` mediante Control de aplicaciones. No se modificaron las protecciones del equipo.
+- **Pasaron las suites reales** `tests/operacion.e2e.cjs` y `tests/referidos.e2e.cjs` con PHP 8.3, MySQL 8 y Chromium en GitHub Actions, ejecución [47002471036](https://github.com/Davidhttp/NETX/actions/runs/47002471036), commit `d12a99664870e250bbc4ecb2c6f4ee18840b81fa`. También pasó aplicar la migración dos veces. Se comprobó persistencia, permisos, exclusividad, perfil, reglas, reuniones, invitados, asistencia, pitch, gráficas y CP-12/CP-13.
 
-Por este bloqueo no debe etiquetarse esta rama como totalmente validada ni cerrar las historias por aprobación técnica. El PO/David conserva la aceptación final.
+La validación de integración está aprobada en el entorno de pruebas. Esto no significa que PHP esté funcionando en esta PC: su arranque local sigue pendiente. El PO/David conserva la aceptación final; no se cierran historias ni se fusiona main automáticamente.
 
 ## Ejecución cuando PHP esté disponible
 
@@ -39,7 +39,7 @@ Desde la raíz del repositorio, con PHP 8.3, pdo_mysql, mbstring y MySQL 8:
 2. En una base nueva, importar `database/NETX_DB.sql`. En una base existente, respaldarla y conservar sus registros.
 3. Ejecutar `php backend/scripts/migrate.php`. Es incremental y puede repetirse; agrega estado de miembro, reuniones, asistencias y configuración.
 4. Solo si se necesita una base de pruebas, ejecutar `php backend/scripts/seed_users.php`. Este seed actualiza cuentas de demostración y contraseñas: no usarlo para preparar datos reales existentes.
-5. Ejecutar `php -S 127.0.0.1:8000 router.php` y abrir `http://127.0.0.1:8000/frontend/login.html`.
+5. Ejecutar `.\iniciar-local.ps1` (o `php -S 127.0.0.1:8000 router.php`) y abrir `http://127.0.0.1:8000/frontend/login.html`.
 
 La interfaz incluye Bootstrap 5.3.3, Bootstrap Icons 1.11.3 y Chart.js 4.4.1 en archivos locales con sus licencias. No requiere un hosting público. La fotografía de avatar remota opcional sí puede necesitar internet; subir una foto local evita esa dependencia.
 
