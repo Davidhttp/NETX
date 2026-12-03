@@ -65,6 +65,9 @@ jobs:
       - run: node tests/ponencias.e2e.cjs
       - run: node tests/correo.cjs
       - run: node tests/publicacion.cjs
-      - run: node tests/hosting.cjs
+      # El alojamiento gratuito elegido usa MariaDB. MySQL con binary log requiere
+      # permisos de servidor adicionales para instalar triggers con un usuario de esquema.
+      - if: matrix.database == 'mariadb:11.4'
+        run: node tests/hosting.cjs
       - if: failure()
         run: tail -100 /tmp/netx-php.log || true
