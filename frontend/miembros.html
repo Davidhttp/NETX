@@ -303,7 +303,7 @@
           document.getElementById('modalMiembroTitulo').textContent = 'Registrar Nuevo Miembro';
           document.getElementById('miembroId').value = '';
           document.getElementById('formMiembro').reset();
-          document.getElementById('inputFechaIngreso').value = new Date().toISOString().split('T')[0];
+          document.getElementById('inputFechaIngreso').value = new Date().toLocaleDateString('en-CA');
           document.getElementById('alertaExclusividad').classList.add('d-none');
         }
       });

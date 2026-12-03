@@ -2,11 +2,12 @@
 const { chromium }=require('playwright-core');
 const assert=require('node:assert/strict');
 const base=process.env.NETX_E2E_BASE_URL,password=process.env.NETX_E2E_PASSWORD;
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requiere NETX_E2E_BASE_URL, NETX_E2E_PASSWORD y NETX_E2E_DISPOSABLE=1.');
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.NETX_E2E_CHROME?{executablePath:process.env.NETX_E2E_CHROME}:{})});
  try {
-  const admin=await browser.newContext(),member=await browser.newContext();
+  const admin=await browser.newContext({timezoneId:'America/Mexico_City'}),member=await browser.newContext({timezoneId:'America/Mexico_City'});
   async function api(context,file,method='GET',data,status=200){const response=await context.request.fetch(`${base}/backend/api/${file}`,{method,...(data?{data}:{})});const json=await response.json();assert.equal(response.status(),status,`${method} ${file}: ${JSON.stringify(json)}`);return json;}
   const adminUser=(await api(admin,'login.php','POST',{email:'admin@netx.com',password})).user;
   await api(member,'login.php','POST',{email:'juan.perez@nexuscreativo.com',password});
@@ -16,7 +17,7 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requ
   let state=await api(admin,'state.php');const rules={...state.reglas,cuotaReferidosSemanal:3};
   await api(admin,'rules.php','PUT',rules);assert.equal((await api(member,'state.php')).reglas.cuotaReferidosSemanal,3);
   const stamp=Date.now();const available=state.categorias.find(c=>!state.miembros.some(m=>m.giro===c&&m.estatus==='Activo'));assert.ok(available);
-  const newMember={nombre:`Prueba ${stamp} <script>`,giro:available,empresa:'Empresa de pruebas',email:`test${stamp}@example.test`,telefono:'4431234567',rol:'Miembro',estatus:'Activo',fechaIngreso:new Date().toISOString().slice(0,10),originador:'Fundador',password:'test-user-only-2026'};
+  const newMember={nombre:`Prueba ${stamp} <script>`,giro:available,empresa:'Empresa de pruebas',email:`test${stamp}@example.test`,telefono:'4431234567',rol:'Miembro',estatus:'Activo',fechaIngreso:today(),originador:'Fundador',password:'test-user-only-2026'};
   const saved=(await api(admin,'member-save.php','POST',newMember,201)).miembro;
   await api(admin,'member-save.php','POST',{...newMember,email:`other${stamp}@example.test`},409);
   await api(admin,'member-save.php','PUT',{...saved,empresa:'Empresa actualizada'});
@@ -24,7 +25,7 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requ
   const memberContext=await browser.newContext();await api(memberContext,'login.php','POST',{email:newMember.email,password:newMember.password});
   await api(memberContext,'member-save.php?profile=1','PUT',{...saved,nombre:'Nombre actualizado',empresa:'Empresa perfil',rol:'Administrador',estatus:'Baja'});
   const me=(await api(memberContext,'me.php')).user;assert.equal(me.rolClave,'miembro');assert.equal(me.nombre,'Nombre actualizado');assert.equal(me.empresa,'Empresa perfil');
-  const meeting={fecha:new Date().toISOString().slice(0,10),horaInicio:'08:00',horaFin:'09:30',sede:`Sede ${stamp}`,estado:'En curso',ordenDelDia:['Apertura','Pitches'],capacitacion:{tema:'Capacitación',instructor:'Instructor'},ponentesPrincipales:[{miembroId:saved.id,tema:'Tema de prueba'}]};
+  const meeting={fecha:today(),horaInicio:'08:00',horaFin:'09:30',sede:`Sede ${stamp}`,estado:'En curso',ordenDelDia:['Apertura','Pitches'],capacitacion:{tema:'Capacitación',instructor:'Instructor'},ponentesPrincipales:[{miembroId:saved.id,tema:'Tema de prueba'}]};
   const rid=(await api(admin,'meetings.php','POST',meeting,201)).id;
   await api(admin,'meetings.php','POST',{...meeting,horaFin:'07:00'},422);
   await api(memberContext,'attendance.php','POST',{reunionId:rid,tipo:'Presente'});
@@ -53,7 +54,7 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requ
    }
   }
   await page.goto(`${base}/frontend/miembros.html`);assert.equal(await page.locator('#tablaMiembros script').count(),0);
-  await page.goto(`${base}/frontend/reuniones.html?id=${rid}`);await page.getByRole('button',{name:'Programar reunión',exact:true}).click();await page.locator('#meetingDate').fill(new Date().toISOString().slice(0,10));await page.locator('#meetingVenue').fill('Alta desde formulario');await page.locator('#formReunion button[type=submit]').click();await page.locator('#modalReunion').waitFor({state:'hidden'});
+  await page.goto(`${base}/frontend/reuniones.html?id=${rid}`);await page.getByRole('button',{name:'Programar reunión',exact:true}).click();await page.locator('#meetingDate').fill(today());await page.locator('#meetingVenue').fill('Alta desde formulario');await page.locator('#formReunion button[type=submit]').click();await page.locator('#modalReunion').waitFor({state:'hidden'});
   await page.reload();assert.match(await page.locator('#reunionSede').textContent(),/Alta desde formulario/);
   assert.deepEqual(errors,[]);await api(admin,'rules.php','PUT',{...rules,cuotaReferidosSemanal:2});
   await api(admin,'logout.php','POST',{});await api(admin,'state.php','GET',undefined,401);

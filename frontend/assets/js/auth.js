@@ -14,9 +14,6 @@
   const API_ME      = '../backend/api/me.php';
   const LOGIN       = 'login.html';
   const KEY_SESSION = 'netx_session_user';
-  const KEY_MEMBERS = 'netx_members_data';
-
-  const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 
   // 1. Consulta sincrónica: debe resolverse antes de que store.js y los componentes lean el usuario.
   let user = null;
@@ -36,11 +33,7 @@
   }
 
   // 2. Sincronizar con NetxStore (el servidor manda en nombre, email, rol y permisos).
-  const guardado = leer(KEY_SESSION);
-  const local = (guardado && guardado.email === user.email)
-    ? guardado
-    : (leer(KEY_MEMBERS) || []).find(m => (m.email || '').toLowerCase() === user.email.toLowerCase());
-  const actual = { ...(local || {}), ...user, id: user.id };
+  const actual = { ...user };
   try { localStorage.setItem(KEY_SESSION, JSON.stringify(actual)); } catch { /* ignorar */ }
 
   // 3. ¿Puede este rol ver esta página?

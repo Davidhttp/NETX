@@ -8,6 +8,7 @@
   const selector=document.getElementById('selectorReunion');
   selector.innerHTML=store.getMeetings().map(m=>`<option value="${m.id}">#${m.id} · ${escape(m.fecha)} · ${escape(m.estado)} · ${escape(m.sede)}</option>`).join('');
   selector.value=String(reunionActualId);
+  if(meeting) history.replaceState(null,'',location.pathname+'?id='+meeting.id);
   document.getElementById('sinReuniones').classList.toggle('d-none',Boolean(meeting));
   document.getElementById('reunionMeta').textContent=meeting?`Reunión #${meeting.id} · ${meeting.fecha} · ${meeting.horaInicio}–${meeting.horaFin} · ${meeting.estado}`:'Sin reunión seleccionada';
   document.getElementById('reunionSede').textContent=meeting?.sede||'Programa tu primera reunión';

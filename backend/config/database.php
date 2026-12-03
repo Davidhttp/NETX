@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/env.php';
+date_default_timezone_set('America/Mexico_City');
 
 function netx_config(): array
 {
@@ -40,6 +41,7 @@ function netx_db(): PDO
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
     $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
+    $pdo->exec("SET time_zone = '-06:00'");
 
     return $pdo;
 }
