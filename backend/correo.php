@@ -3,11 +3,13 @@ declare(strict_types=1);
 require_once __DIR__.'/vendor/phpmailer/src/Exception.php';
 require_once __DIR__.'/vendor/phpmailer/src/PHPMailer.php';
 require_once __DIR__.'/vendor/phpmailer/src/SMTP.php';
+require_once __DIR__.'/config/web.php';
 function netx_mailer(array $row): PHPMailer\PHPMailer\PHPMailer {
  $mail=new PHPMailer\PHPMailer\PHPMailer(true);$mail->CharSet='UTF-8';
  $mail->setFrom((string)env('MAIL_FROM','netx@localhost.test'),(string)env('MAIL_FROM_NAME','NETX'));
  $mail->addAddress($row['destinatario']);$mail->Subject=$row['asunto'];$mail->Body=$row['cuerpo'];
- $mail->MessageID='<netx-'.$row['id'].'-'.substr(hash('sha256',(string)env('DB_NAME','netx')),0,12).'@localhost.test>';
+ $domain=substr(strrchr($mail->From,'@')?:'@localhost.test',1);
+ $mail->MessageID='<netx-'.$row['id'].'-'.substr(hash('sha256',(string)env('DB_NAME','netx')),0,12).'@'.$domain.'>';
  return $mail;
 }
 function netx_send_mail_batch(): array {

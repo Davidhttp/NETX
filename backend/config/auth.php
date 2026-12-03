@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/web.php';
 
 /** Páginas (claves del sidebar) permitidas por rol. */
 const NETX_PAGINAS = [
@@ -51,7 +52,7 @@ function netx_session_start(): void
         return;
     }
     $cfg   = netx_config()['session'] ?? [];
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $https = netx_production()||netx_request_https();
 
     session_name($cfg['name'] ?? 'NETXSESSID');
     session_set_cookie_params([

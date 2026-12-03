@@ -34,7 +34,7 @@ function local_check_php(): void {
  if(!is_file($template)) throw new RuntimeException('La instalación PHP no contiene php.ini-production.');
  $sessions=(string)getenv('LOCALAPPDATA').'/NETX/php-sessions';
  if(!is_dir($sessions)&&!mkdir($sessions,0700,true)) throw new RuntimeException('No se pudo crear la carpeta de sesiones.');
- $contents=str_replace([';extension=mbstring',';extension=pdo_mysql'],['extension=mbstring','extension=pdo_mysql'],file_get_contents($template));
+ $contents=str_replace([';extension=mbstring',';extension=pdo_mysql',';extension=openssl'],['extension=mbstring','extension=pdo_mysql','extension=openssl'],file_get_contents($template));
  $contents.="\nextension_dir = \"".str_replace('\\','/',$root)."/ext\"\nsession.save_path = \"".str_replace('\\','/',$sessions)."\"\ndate.timezone = America/Mexico_City\ndisplay_errors = Off\nlog_errors = On\n";
  if(file_put_contents($ini,$contents)===false) throw new RuntimeException('No se pudo guardar php.ini.');
  if(in_array('--configured',$GLOBALS['argv'],true)) throw new RuntimeException('PHP no pudo cargar las extensiones. Revisa el mensaje de Windows.');

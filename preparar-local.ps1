@@ -16,7 +16,7 @@ if (-not (Test-Path -LiteralPath $ini)) {
     if (-not (Test-Path -LiteralPath $template)) { throw 'No se encontró php.ini-production. Configura PHP según docs/INSTALACION_LOCAL.md.' }
     $sessionPath = Join-Path $env:LOCALAPPDATA 'NETX/php-sessions'
     New-Item -ItemType Directory -Force -Path $sessionPath | Out-Null
-    $contents = (Get-Content -LiteralPath $template -Raw).Replace(';extension=mbstring','extension=mbstring').Replace(';extension=pdo_mysql','extension=pdo_mysql')
+    $contents = (Get-Content -LiteralPath $template -Raw).Replace(';extension=mbstring','extension=mbstring').Replace(';extension=pdo_mysql','extension=pdo_mysql').Replace(';extension=openssl','extension=openssl')
     $contents += "`nextension_dir = `"$phpRoot/ext`"`nsession.save_path = `"$sessionPath`"`ndate.timezone = America/Mexico_City`ndisplay_errors = Off`nlog_errors = On`n"
     [System.IO.File]::WriteAllText($ini,$contents,[System.Text.UTF8Encoding]::new($false))
 }

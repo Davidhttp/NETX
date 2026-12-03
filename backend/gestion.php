@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/domain.php';
+require_once __DIR__.'/config/web.php';
 
 function netx_admin(array $u): bool {return in_array($u['rolClave']??'', ['administrador','administrador_general'],true);}
 function netx_directiva(array $u): bool {return netx_admin($u)||($u['rolClave']??'')==='presidente';}
@@ -36,7 +37,7 @@ function netx_notice(int $uid,string $category,string $text,string $href,string 
  $st=$db->prepare('INSERT IGNORE INTO notificaciones(usuario_id,categoria,texto,href,clave,leida) VALUES(?,?,?,?,?,?)');$st->execute([$uid,$category,$text,$href,$key,($prefs[$category]['interno']??true)?0:1]);
  if(!$st->rowCount()||($prefs[$category]['correo']??true)===false)return;
  $id=(int)$db->lastInsertId();$mode=(string)env('MAIL_TRANSPORT','local');
- $db->prepare('INSERT INTO correo_salida(notificacion_id,destinatario,asunto,cuerpo,estado) VALUES(?,?,?,?,?)')->execute([$id,$email,'NETX · '.ucfirst($category),$text."\n\nAbre NETX y consulta: ".$href,$mode==='local'?'Local':'Pendiente']);
+ $db->prepare('INSERT INTO correo_salida(notificacion_id,destinatario,asunto,cuerpo,estado) VALUES(?,?,?,?,?)')->execute([$id,$email,'NETX · '.ucfirst($category),$text."\n\nAbre NETX y consulta: ".netx_app_link($href),$mode==='local'?'Local':'Pendiente']);
 }
 function netx_notify_member(int $mid,string $category,string $text,string $href,string $key): void {
  $st=netx_db()->prepare('SELECT id_usuario FROM miembros WHERE id_miembro=?');$st->execute([$mid]);$uid=$st->fetchColumn();if($uid)netx_notice((int)$uid,$category,$text,$href,$key);

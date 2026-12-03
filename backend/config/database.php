@@ -45,3 +45,10 @@ function netx_db(): PDO
 
     return $pdo;
 }
+
+function netx_database_engine(string $version): array {
+ $maria=stripos($version,'MariaDB')!==false;
+ $pattern=$maria?'/(?:^|[- ])(\d+\.\d+(?:\.\d+)?)-MariaDB/i':'/(\d+\.\d+(?:\.\d+)?)/';
+ if(!preg_match($pattern,$version,$match)||version_compare($match[1],$maria?'10.11':'8.0','<'))throw new RuntimeException('Se requiere MySQL 8 o MariaDB 10.11 o posterior.');
+ return ['motor'=>$maria?'MariaDB':'MySQL','version'=>$match[1]];
+}
