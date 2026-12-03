@@ -16,7 +16,8 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1')throw Error('Requiere
   state=await api(admin,'state.php');assert.equal(state.miembros.find(m=>m.id===user.idMiembro).ingresosOriginadosAnio,state.miembros.filter(m=>m.originadorId===user.idMiembro&&m.fechaIngreso.startsWith(year)).length);
   assert.ok(state.miembros.find(m=>m.id===user.idMiembro).ingresosOriginados12Meses>=1);
   await api(admin,'rules.php','PUT',{...state.reglas,presentacionesPorReunion:2,duracionPresentacionMinutos:10});
-  await api(admin,'rules.php','PUT',{...state.reglas,inasistenciasPermitidas:3},422);
+  await api(admin,'rules.php','PUT',{...state.reglas,inasistenciasPermitidas:3});assert.equal((await api(admin,'rules.php')).reglas.inasistenciasPermitidas,3);
+  await api(admin,'rules.php','PUT',{...state.reglas,inasistenciasPermitidas:2});
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   for(let i=0;i<3;i++) await api(admin,'meetings.php','POST',{fecha:today,horaInicio:'08:00',horaFin:'09:30',sede:'Prueba de inasistencia',estado:'Finalizada',ordenDelDia:[],capacitacion:{tema:'',instructor:''},ponentesPrincipales:[]},201);
   state=await api(admin,'state.php');assert.ok(state.miembros.find(m=>m.id===candidate.id).faltasSinSuplente>=3,'No marcar asistencia en reuniones cerradas también cuenta como falta.');

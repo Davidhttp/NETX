@@ -51,10 +51,19 @@ function netx_members(): array {
   'avatar'=>mb_strtoupper(mb_substr($m['nombre'],0,1))
  ],$rows);
 }
+const NETX_PONENCIA_ESTADOS=['Pendiente','Realizada','Cancelada'];
+function netx_presentation_status(array $speaker): string {
+ return in_array($speaker['estadoPonencia']??null,NETX_PONENCIA_ESTADOS,true)?$speaker['estadoPonencia']:'Pendiente';
+}
+function netx_presentation(array $speaker,int $duration): array {
+ return array_replace($speaker,['estadoPonencia'=>netx_presentation_status($speaker),'duracionMinutos'=>(int)($speaker['duracionMinutos']??$duration)]);
+}
 function netx_meetings(): array {
+ $duration=(int)netx_rules()['duracionPresentacionMinutos'];
  $visits=[];foreach(netx_db()->query("SELECT v.reunion_id,v.nombre,v.empresa,m.nombre invitadoPor FROM visitas v JOIN miembros m ON m.id_miembro=v.anfitrion_id WHERE v.estado<>'Cancelado'") as $v)$visits[(int)$v['reunion_id']][]=['nombre'=>$v['nombre'],'empresa'=>$v['empresa'],'invitadoPor'=>$v['invitadoPor']];
- return array_map(function($r)use($visits){
+ return array_map(function($r)use($visits,$duration){
   $data=json_decode($r['datos'],true);
+  $data['ponentesPrincipales']=array_map(fn($s)=>netx_presentation($s,$duration),$data['ponentesPrincipales']??[]);
   return array_replace($data,['id'=>(int)$r['id'],'numero'=>(int)$r['id'],'fecha'=>$r['fecha'],
    'horaInicio'=>substr($r['hora_inicio'],0,5),'horaFin'=>substr($r['hora_fin'],0,5),
    'sede'=>$r['sede'],'estado'=>$r['estado'],'invitadosRegistrados'=>$visits[(int)$r['id']]??[]]);
@@ -67,6 +76,7 @@ function netx_rotation(int $exclude=0): array {
  foreach(netx_meetings() as $meeting) {
   if($meeting['id']===$exclude) continue;
   foreach($meeting['ponentesPrincipales']??[] as $speaker) {
+   if(netx_presentation_status($speaker)==='Cancelada')continue;
    // Orden de asignación, no fecha de la sesión: también rota al programar fuera de orden.
    $mid=(int)$speaker['miembroId'];$last[$mid]=max($last[$mid]??0,$meeting['id']);
   }

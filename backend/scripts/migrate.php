@@ -25,6 +25,7 @@ try {
  $db->prepare('INSERT INTO schema_migrations(version) VALUES(?)')->execute([$version]);
  echo "Aplicada 002_operacion. No se borraron registros.\n";
  }
+ $db->exec("INSERT IGNORE INTO configuracion_capitulo(id,datos) VALUES(1,JSON_OBJECT())");
  $version='003_gestion';$st=$db->prepare('SELECT version FROM schema_migrations WHERE version=?');$st->execute([$version]);
  if(!$st->fetchColumn()) {
   $sql=preg_replace('/--[^\n]*\n/','',file_get_contents(__DIR__.'/../../database/migrations/003_gestion.sql'));

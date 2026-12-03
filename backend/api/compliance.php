@@ -9,6 +9,7 @@ if($_SERVER['REQUEST_METHOD']==='GET'){
 if($_SERVER['REQUEST_METHOD']!=='POST')json_out(['success'=>false,'message'=>'Método no permitido.'],405);netx_require_role('administrador','presidente');$d=netx_body();$action=netx_field($d,'action',30);$levels=['Advertencia','Sanción','Suspensión','Baja propuesta'];$db->beginTransaction();$db->query('SELECT id FROM configuracion_capitulo WHERE id=1 FOR UPDATE')->fetch();
 if($action==='politica'){
  $clean=[];foreach(['faltas','diasAdeudo'] as $key){$v=$d[$key]??[];if(!is_array($v)||count($v)!==4)json_out(['success'=>false,'message'=>'Cada escalera necesita cuatro umbrales.'],422);$last=0;foreach($v as $x){$n=netx_int($x,1,1000,$key);if($n<=$last)json_out(['success'=>false,'message'=>'Los umbrales deben aumentar en cada nivel.'],422);$last=$n;$clean[$key][]=$n;}}
+ if($clean['faltas'][0]<=netx_rules()['inasistenciasPermitidas'])json_out(['success'=>false,'message'=>'La advertencia debe comenzar después de las inasistencias permitidas.'],422);
  netx_require_role('administrador');$row=$db->query('SELECT datos FROM configuracion_capitulo WHERE id=1 FOR UPDATE')->fetchColumn();$cfg=json_decode($row?:'{}',true);$cfg['politicaSanciones']=$clean;$db->prepare('UPDATE configuracion_capitulo SET datos=? WHERE id=1')->execute([json_encode($cfg,JSON_UNESCAPED_UNICODE)]);netx_audit('Configurar sanciones','reglas',1,$clean);
 }elseif($action==='evaluar'){
  $created=netx_evaluate_compliance((int)$u['id']);

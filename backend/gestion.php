@@ -86,7 +86,7 @@ function netx_reminders(): int {
  $db=netx_db();$before=(int)$db->query('SELECT COUNT(*) FROM notificaciones')->fetchColumn();$day=date('Y-m-d');$end=date('Y-m-d',strtotime('+'.(int)(netx_rules()['diasRecordatorio']??1).' days'));
  foreach(netx_meetings() as $m)if($m['estado']!=='Finalizada'&&$m['fecha']>=$day&&$m['fecha']<=$end){
   foreach(netx_members() as $member)if($member['estatus']==='Activo')netx_notify_member($member['id'],'reuniones','Reunión #'.$m['id'].' · '.$m['fecha'].' '.$m['horaInicio'].' · '.$m['sede'],'reuniones.html?id='.$m['id'],'recordatorio-reunion:'.$m['id'].':'.$day);
-  foreach($m['ponentesPrincipales']??[] as $s)netx_notify_member((int)$s['miembroId'],'presentaciones','Tienes presentación en la reunión #'.$m['id'].' · '.$m['fecha'].' · '.$s['tema'],'reuniones.html?id='.$m['id'],'recordatorio-ponente:'.$m['id'].':'.$s['miembroId'].':'.$day);
+  foreach($m['ponentesPrincipales']??[] as $s)if(netx_presentation_status($s)==='Pendiente')netx_notify_member((int)$s['miembroId'],'presentaciones','Tienes presentación en la reunión #'.$m['id'].' · '.$m['fecha'].' · '.$s['tema'],'reuniones.html?id='.$m['id'],'recordatorio-ponente:'.$m['id'].':'.$s['miembroId'].':'.$day);
  }
  foreach(netx_charge_rows() as $c)if($c['saldo_centavos']>0&&$c['vencimiento']<=$end)netx_notify_member($c['miembro_id'],'cuotas','Cargo #'.$c['id'].' · '.$c['concepto_nombre'].' · saldo $'.number_format($c['saldo_centavos']/100,2).' MXN · vence '.$c['vencimiento'],'finanzas.html','recordatorio-cargo:'.$c['id'].':'.$day);
  $monday=date('Y-m-d',strtotime('monday this week'));$counts=[];foreach(netx_referrals() as $r)if(substr($r['fechaRegistro'],0,10)>=$monday)$counts[$r['generadorId']]=($counts[$r['generadorId']]??0)+1;

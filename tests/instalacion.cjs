@@ -14,6 +14,7 @@ function run(args,extra={}) {
 run(['backend/scripts/install.php']);
 run(['backend/scripts/migrate.php']);
 run(['backend/scripts/migrate.php']);
+assert.equal(run(['-r',`require 'backend/config/database.php';echo netx_db()->query('SELECT COUNT(*) FROM configuracion_capitulo WHERE id=1')->fetchColumn();`]),'1','La instalación incluye la configuración necesaria para guardar políticas y serializar asignaciones.');
 let doctor=JSON.parse(run(['backend/scripts/doctor.php']));
 assert.equal(doctor.hasAdmin,false);
 run(['backend/scripts/create-admin.php']);

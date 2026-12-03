@@ -5,7 +5,7 @@ require_once __DIR__.'/../domain.php';
 $user=netx_require_login(); $method=$_SERVER['REQUEST_METHOD'];
 if(netx_external($user))json_out(['success'=>false,'message'=>'Consulta tus invitaciones en Invitados.'],403);
 if($method==='GET') {
- if(($_GET['action']??'')==='rotation') json_out(['success'=>true,'ponentes'=>array_slice(netx_rotation((int)($_GET['exclude']??0)),0,netx_rules()['presentacionesPorReunion'])]);
+ if(($_GET['action']??'')==='rotation'){$excluded=(int)($_GET['exclude']??0);$limit=netx_rules()['presentacionesPorReunion'];foreach(netx_meetings() as $m)if($m['id']===$excluded)$limit=$m['presentacionesObjetivo']??(count($m['ponentesPrincipales'])?:$limit);json_out(['success'=>true,'ponentes'=>array_slice(netx_rotation($excluded),0,$limit)]);}
  json_out(['success'=>true,'reuniones'=>netx_meetings()]);
 }
 if(!in_array($method,['POST','PATCH'],true)) json_out(['success'=>false,'message'=>'Método no permitido.'],405);
@@ -38,24 +38,33 @@ if(($data['action']??'')==='guest') {
  if($cap['material']!==''&&!preg_match('#^https?://#i',$cap['material']))json_out(['success'=>false,'message'=>'El material debe ser un enlace http o https.'],422);
  $capacity=netx_int($data['capacidad']??($previous['capacidad']??netx_rules()['capacidadLugar']??40),1,10000,'capacidad de la sede');
  $speakers=($data['rotacionAutomatica']??false)===true?[]:($data['ponentesPrincipales']??[]);
- if(!is_array($speakers)||count($speakers)>netx_rules()['presentacionesPorReunion']) json_out(['success'=>false,'message'=>'Se excede el número de presentaciones permitido.'],422);
+ $limit=$old?(int)($previous['presentacionesObjetivo']??(count($previous['ponentesPrincipales']??[])?:netx_rules()['presentacionesPorReunion'])):netx_rules()['presentacionesPorReunion'];
+ if(!is_array($speakers)||count($speakers)>$limit) json_out(['success'=>false,'message'=>'Se excede el número de presentaciones permitido para esta reunión.'],422);
  // Serializa las asignaciones para que dos altas simultáneas no tomen el mismo turno.
  $db->beginTransaction();$db->query('SELECT id FROM configuracion_capitulo WHERE id=1 FOR UPDATE')->fetch();
- if($old) { $st=$db->prepare('SELECT estado,datos FROM reuniones WHERE id=? FOR UPDATE');$st->execute([$id]);$locked=$st->fetch();if($locked['estado']==='Finalizada') json_out(['success'=>false,'message'=>'La reunión ya está finalizada.'],409);$previous=json_decode($locked['datos'],true); }
+ if($old) { $st=$db->prepare('SELECT * FROM reuniones WHERE id=? FOR UPDATE');$st->execute([$id]);$locked=$st->fetch();if($locked['estado']==='Finalizada') json_out(['success'=>false,'message'=>'La reunión ya está finalizada.'],409);$old=$locked;$previous=json_decode($locked['datos'],true); }
+ $prior=[];foreach($previous['ponentesPrincipales']??[] as $s)$prior[(int)$s['miembroId']]=netx_presentation($s,(int)netx_rules()['duracionPresentacionMinutos']);
  $seen=[];$clean=[];
  foreach($speakers as $speaker) {
   $mid=netx_int($speaker['miembroId']??null,1,PHP_INT_MAX,'ponente');
-  $st=$db->prepare('SELECT nombre FROM miembros WHERE id_miembro=? AND activo=1');$st->execute([$mid]);$name=$st->fetchColumn();
-  if(!$name||in_array($mid,$seen,true)) json_out(['success'=>false,'message'=>'Ponente inválido o repetido.'],422);
-  $clean[]=['miembroId'=>$mid,'nombre'=>$name,'tema'=>netx_field($speaker,'tema',200)];$seen[]=$mid;
+  $before=$prior[$mid]??null;$st=$db->prepare('SELECT nombre,activo FROM miembros WHERE id_miembro=?');$st->execute([$mid]);$member=$st->fetch();$name=$member['nombre']??null;
+  if(!$name||(!$member['activo']&&(!$before||netx_presentation_status($before)==='Pendiente'))||in_array($mid,$seen,true)) json_out(['success'=>false,'message'=>'Ponente inválido, inactivo o repetido.'],422);
+  $topic=netx_field($speaker,'tema',200);
+  if($before&&netx_presentation_status($before)!=='Pendiente'&&$topic!==$before['tema'])json_out(['success'=>false,'message'=>'No puedes cambiar el tema de una ponencia con resultado registrado. Corrige su resultado antes de reprogramarla.'],409);
+  $clean[]=$before?array_replace($before,['nombre'=>netx_presentation_status($before)==='Pendiente'?$name:$before['nombre'],'tema'=>$topic]):netx_presentation(['miembroId'=>$mid,'nombre'=>$name,'tema'=>$topic],(int)netx_rules()['duracionPresentacionMinutos']);$seen[]=$mid;
  }
  foreach(netx_rotation($id) as $candidate) {
-  if(count($clean)>=netx_rules()['presentacionesPorReunion']) break;
-  if(!in_array($candidate['miembroId'],$seen,true)) {$clean[]=$candidate;$seen[]=$candidate['miembroId'];}
+  if(count($clean)>=$limit) break;
+  if(!in_array($candidate['miembroId'],$seen,true)) {$clean[]=netx_presentation($candidate,(int)netx_rules()['duracionPresentacionMinutos']);$seen[]=$candidate['miembroId'];}
  }
- if(count($clean)!==netx_rules()['presentacionesPorReunion']) json_out(['success'=>false,'message'=>'No hay suficientes socios activos para completar las presentaciones. Registra socios antes de programar.'],422);
+ foreach($prior as $mid=>$before)if(netx_presentation_status($before)!=='Pendiente'){
+  if(!in_array($mid,$seen,true))json_out(['success'=>false,'message'=>'No puedes eliminar una ponencia cuyo resultado ya se registró.'],409);
+  $saved=$clean[array_search($mid,array_column($clean,'miembroId'),true)];if(netx_presentation_status($saved)!==netx_presentation_status($before)||$saved['tema']!==$before['tema'])json_out(['success'=>false,'message'=>'La rotación o edición no puede reemplazar resultados de ponencias.'],409);
+  if(netx_presentation_status($before)==='Realizada'&&($fecha!==$old['fecha']||$inicio!==substr($old['hora_inicio'],0,5)))json_out(['success'=>false,'message'=>'No puedes cambiar fecha u hora de una reunión con ponencias realizadas.'],409);
+ }
+ if(count($clean)!==$limit) json_out(['success'=>false,'message'=>'No hay suficientes socios activos para completar las presentaciones. Registra socios antes de programar.'],422);
  $space=netx_capacity(array_replace($previous,['id'=>$id,'fecha'=>$fecha,'capacidad'=>$capacity]));if($space['sociosReservados']+$space['invitados']>$capacity)json_out(['success'=>false,'message'=>'La capacidad no puede ser menor que los lugares reservados para socios e invitados.'],422);
- $previous=array_replace($previous,['ordenDelDia'=>$agenda,'duracionesAgenda'=>$agendaTimes,'capacitacion'=>$cap,'ponentesPrincipales'=>$clean,'capacidad'=>$capacity]);
+ $previous=array_replace($previous,['ordenDelDia'=>$agenda,'duracionesAgenda'=>$agendaTimes,'capacitacion'=>$cap,'ponentesPrincipales'=>$clean,'presentacionesObjetivo'=>$limit,'capacidad'=>$capacity]);
  if($old) $db->prepare('UPDATE reuniones SET fecha=?,hora_inicio=?,hora_fin=?,sede=?,estado=?,datos=? WHERE id=?')->execute([$fecha,$inicio,$fin,$sede,$estado,json_encode($previous,JSON_UNESCAPED_UNICODE),$id]);
  else { $db->prepare('INSERT INTO reuniones(fecha,hora_inicio,hora_fin,sede,estado,datos) VALUES(?,?,?,?,?,?)')->execute([$fecha,$inicio,$fin,$sede,$estado,json_encode($previous,JSON_UNESCAPED_UNICODE)]);$id=(int)$db->lastInsertId(); }
  $db->commit();
