@@ -68,3 +68,7 @@ La suite nueva no se ejecutó en esta PC porque Windows bloqueó PHP. Sí pasó 
 `NETX_E2E_DISPOSABLE=1 node tests/instalacion.cjs` crea una base aislada y comprueba instalación nueva, migraciones repetibles, diagnóstico, primera cuenta y conservación de contraseña. `NETX_TEST_PHP` permite indicar el ejecutable PHP. El entorno MySQL debe permitir crear esa base.
 
 El 2 de diciembre de 2026 también pasaron `operacion.e2e.cjs` y `referidos.e2e.cjs` con PHP 8.3.37 y MySQL locales en esta PC, usando una base separada de la de uso. La limitación anterior de PHP bloqueado se resolvió instalando PHP 8.3 mediante WinGet sin modificar protecciones. Ver docs/INSTALACION_LOCAL.md.
+
+## Teléfono funcional
+
+Con las mismas variables NETX_E2E_* y una base desechable: `node tests/celular.e2e.cjs`. Comprueba autenticación dentro del iframe, seis pantallas, navegación móvil, tres dimensiones reales del viewport, alta en MySQL desde el teléfono (201), persistencia, alerta de duplicados (409), enlace del encabezado y permisos de miembro. Crea un referido de prueba; no ejecutar contra la base de uso. Pasó con PHP/MySQL locales el 2 de diciembre de 2026. El marco comparte sesión con el escritorio del mismo navegador.

@@ -59,3 +59,7 @@ Una conexión MySQL existente que use una carpeta de datos propia puede declarar
 - Prueba de instalación sobre una base nueva: migración repetida, primera cuenta y conservación de contraseña.
 
 La otra computadora no se ha conectado a este chat: los scripts están preparados, pero su instalación debe comprobarse también allí.
+
+## Usar el marco de celular
+
+Abre http://127.0.0.1:8000/frontend/celular.html o pulsa Vista celular en el encabezado de escritorio. No requiere instalar otra aplicación ni configurar otra base. Se comparte sesión con el escritorio del mismo navegador; para una demostración simultánea con dos roles distintos, usa navegadores o perfiles separados.

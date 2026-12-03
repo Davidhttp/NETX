@@ -28,6 +28,14 @@ if (preg_match('#^/frontend/(?:([A-Za-z0-9_-]+)\.html?)?$#', $path, $m)) {
     $archivo = $m[1] ?? 'index';
     $user    = netx_current_user();
 
+    // Marco público sin datos propios: la aplicación interior conserva login y permisos.
+    if ($archivo === 'celular') {
+        header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: no-store');
+        readfile(__DIR__ . '/frontend/celular.html');
+        exit;
+    }
+
     if ($archivo === 'login') {
         if ($user) {                                    // ya autenticado: no mostrar login
             header('Location: /frontend/index.html');

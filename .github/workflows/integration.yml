@@ -50,5 +50,6 @@ jobs:
       - run: php -S 127.0.0.1:8000 router.php > /tmp/netx-php.log 2>&1 &
       - run: node tests/operacion.e2e.cjs
       - run: node tests/referidos.e2e.cjs
+      - run: node tests/celular.e2e.cjs
       - if: failure()
         run: tail -100 /tmp/netx-php.log || true

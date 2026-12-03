@@ -39,6 +39,6 @@ La interfaz incluye Bootstrap 5.3.3, Bootstrap Icons 1.11.3 y Chart.js 4.4.1 en 
 
 La dirección 18067 sigue siendo exclusivamente una vista visual con datos ficticios, sin escrituras. No es la aplicación PHP.
 
-## Fuera de esta entrega
+## Vista celular
 
-La página independiente con marco de teléfono y su navegación especial sigue pospuesta por instrucción del usuario. Los controles de asistencia de la página actual se conectaron al servidor; no se creó esa página independiente.
+Por autorización posterior del usuario se agregó `frontend/celular.html`: un teléfono con la aplicación real dentro de un iframe del mismo origen. Se abre con el botón Vista celular del encabezado de escritorio o en http://127.0.0.1:8000/frontend/celular.html. Incluye tres tamaños, selección de pantalla, inicio y recarga. El inicio y cierre de sesión ocurren dentro del teléfono y se comparten con el escritorio del mismo navegador. Los datos se guardan en la misma base. Los controles muestran las pantallas permitidas para el rol; los permisos siguen en el servidor. No se duplica la lógica de los módulos. La pantalla exterior no contiene datos privados y permite llegar al login del iframe sin sesión. Se verificaron las seis pantallas, la navegación móvil, alta 201, persistencia, duplicados 409, sesiones y permisos con PHP/MySQL locales en una base aislada.

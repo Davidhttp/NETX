@@ -48,6 +48,8 @@
       };
 
       const notices = window.NetxStore?.getNotifications() || [];
+      const file = location.pathname.split('/').pop().replace(/\.html$/, '');
+      const phonePage = ['index','miembros','reglas','reuniones','referidos','perfil'].includes(file) ? file : 'index';
       const capitulo = this.getAttribute('chapter') || rules.nombreCapitulo || 'Capítulo Morelia';
       const nombre = user.nombre || 'Diego Uriel Méndez Rodríguez';
       const rol = user.rol || 'Administrador';
@@ -85,6 +87,7 @@
 
           <!-- Zona Derecha: Notificaciones y Perfil -->
           <div class="ms-auto d-flex align-items-center gap-2">
+            ${window.self === window.top ? `<a class="btn netx-phone-link d-inline-flex align-items-center gap-2 px-3" data-netx-phone href="celular.html?vista=${phonePage}" aria-label="Abrir NETX en vista de celular" title="Vista celular"><i class="bi bi-phone" aria-hidden="true"></i><span class="d-none d-xl-inline">Vista celular</span></a>` : ''}
             <!-- Campana de Notificaciones -->
             <div class="dropdown">
               <button class="btn btn-icon position-relative" type="button"

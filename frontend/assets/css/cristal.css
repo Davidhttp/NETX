@@ -57,6 +57,8 @@ h1, h2, h3 { letter-spacing: -.035em; }
 }
 .app-header .btn-icon { border-radius: 50% !important; background: #ffffff12 !important; }
 .app-header .btn-user { border-radius: 999px; background: #ffffff12; }
+.app-header .netx-phone-link { color: #fff; border: 1px solid #ffffff42; background: #ffffff12; border-radius: 999px; font-size: 13px; }
+.app-header .netx-phone-link:hover { color: #fff; background: #ffffff24; }
 .app-header .avatar { background: #454b53; border-color: #d8ba8c; color: #fff; }
 .brand-text { letter-spacing: .1em !important; }
 .app-header .pulse-dot, .app-sidebar .pulse-dot { background: var(--netx-success) !important; }
