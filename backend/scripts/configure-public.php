@@ -3,6 +3,7 @@ declare(strict_types=1);
 // Primera instalación por SSH. Recibe secretos por stdin, nunca como argumentos.
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 ini_set('display_errors','0');
+$stage='datos';
 try {
  $root=dirname(__DIR__,2);
  if(is_file($root.'/.env'))throw new RuntimeException('La configuración ya existe; se conservó sin cambios.');
@@ -17,14 +18,29 @@ try {
  require_once __DIR__.'/../config/web.php';require_once __DIR__.'/../config/database.php';
  netx_require_public_configuration();
  foreach(['pdo_mysql','mbstring','openssl'] as $ext)if(!extension_loaded($ext))throw new RuntimeException('Falta una extensión PHP requerida.');
+ $stage='conexion';
  netx_database_engine((string)netx_db()->query('SELECT VERSION()')->fetchColumn());
+ $stage='esquema';
  require __DIR__.'/install.php';require __DIR__.'/migrate.php';
  if((int)netx_db()->query('SELECT COUNT(*) FROM usuarios')->fetchColumn()>0)throw new RuntimeException('La base ya contiene usuarios; se conservó. Usa una base nueva para la primera instalación.');
+ $stage='administrador';
  foreach(['NAME','EMAIL','PASSWORD'] as $field)putenv('NETX_ADMIN_'.$field.'='.$input['ADMIN_'.$field]);
  require __DIR__.'/create-admin.php';
+ $stage='archivo_privado';
  $contents="";foreach($config as $key=>$value)$contents.=$key.'='.json_encode($value,JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR).PHP_EOL;
  $previous=umask(0077);$file=fopen($root.'/.env','x');if(!$file)throw new RuntimeException('No se pudo guardar la configuración privada.');
  try{if(fwrite($file,$contents)!==strlen($contents))throw new RuntimeException('No se pudo guardar la configuración completa.');}finally{fclose($file);umask($previous);}
  chmod($root.'/.env',0600);
  echo "NETX instalado. Configuración privada guardada. Correo en buzón local hasta configurar SMTP.\n";
-}catch(Throwable $e){fwrite(STDERR,"No se completó la configuración. Revisa los datos y permisos del servidor; las contraseñas no se muestran.\n");exit(1);}
+}catch(Throwable $e){
+ $code=$e instanceof PDOException?(int)($e->errorInfo[1]??0):0;
+ $message=match(true){
+  $code===1045=>'La base rechazó la contraseña del alojamiento. Revisa la contraseña del usuario MySQL en alwaysdata.',
+  $code===1044=>'El usuario MySQL no tiene acceso a la base del proyecto.',
+  $code===1049=>'No se encontró la base configurada.',
+  in_array($code,[2002,2003,2005],true)=>'No se pudo conectar al servidor de base de datos.',
+  $stage==='datos'=>'Revisa el correo y nombre; la contraseña de NETX requiere entre 12 y 200 bytes.',
+  default=>'Revisa los datos y permisos del servidor.'
+ };
+ fwrite(STDERR,'No se completó la configuración. Etapa: '.$stage.'. Código BD: '.$code.'. '.$message." Las contraseñas no se muestran.\n");exit(1);
+}
