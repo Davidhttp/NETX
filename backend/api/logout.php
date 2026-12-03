@@ -4,6 +4,7 @@ declare(strict_types=1);
 /** NETX · POST /backend/api/logout.php — destruye la sesión. */
 
 require_once __DIR__ . '/_bootstrap.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(['success'=>false,'message'=>'Método no permitido.'],405);
 netx_session_start();
 
 $_SESSION = [];

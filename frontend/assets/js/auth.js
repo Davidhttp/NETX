@@ -40,7 +40,7 @@
   const local = (guardado && guardado.email === user.email)
     ? guardado
     : (leer(KEY_MEMBERS) || []).find(m => (m.email || '').toLowerCase() === user.email.toLowerCase());
-  const actual = { ...(local || {}), ...user, id: local ? local.id : user.id };
+  const actual = { ...(local || {}), ...user, id: user.id };
   try { localStorage.setItem(KEY_SESSION, JSON.stringify(actual)); } catch { /* ignorar */ }
 
   // 3. ¿Puede este rol ver esta página?

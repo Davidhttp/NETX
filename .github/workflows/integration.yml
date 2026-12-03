@@ -1,0 +1,48 @@
+name: Integración PHP y MySQL
+on:
+  pull_request:
+  push:
+    branches: [feature/netx-funcional-cristal]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: local-ci-only
+          MYSQL_DATABASE: netx_db
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -plocal-ci-only"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: netx_db
+      DB_USER: root
+      DB_PASS: local-ci-only
+      NETX_SEED_PASSWORD: ci-test-only-2026
+      NETX_E2E_PASSWORD: ci-test-only-2026
+      NETX_E2E_BASE_URL: http://127.0.0.1:8000
+      NETX_E2E_DISPOSABLE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: find backend -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: mysql -h127.0.0.1 -uroot -plocal-ci-only --default-character-set=utf8mb4 < database/NETX_DB.sql
+      - run: php backend/scripts/migrate.php && php backend/scripts/migrate.php
+      - run: php backend/scripts/seed_users.php
+      - run: npm install --ignore-scripts --no-package-lock
+      - run: npx playwright-core install --with-deps chromium
+      - run: php -S 127.0.0.1:8000 router.php > /tmp/netx-php.log 2>&1 &
+      - run: node tests/operacion.e2e.cjs
+      - run: node tests/referidos.e2e.cjs

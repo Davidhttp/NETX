@@ -81,6 +81,17 @@ function netx_require_login(): array
     if (!$u) {
         json_out(['success' => false, 'message' => 'No autenticado.'], 401);
     }
+    $st=netx_db()->prepare('SELECT u.nombre,u.correo,u.activo,r.nombre AS rol,m.id_miembro,m.activo AS miembro_activo,m.empresa,m.telefono,m.fecha_ingreso,c.nombre AS giro FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol LEFT JOIN miembros m ON m.id_usuario=u.id_usuario LEFT JOIN categorias c ON c.id_categoria=m.id_categoria WHERE u.id_usuario=?');
+    $st->execute([$u['id']]); $row=$st->fetch();
+    if(!$row || !(int)$row['activo'] || ($row['miembro_activo']!==null && !(int)$row['miembro_activo'])) {
+        $_SESSION=[]; session_destroy();
+        json_out(['success'=>false,'message'=>'La cuenta ya no está activa.'],401);
+    }
+    $u=array_replace($u,['nombre'=>$row['nombre'],'email'=>$row['correo'],'rolClave'=>strtolower($row['rol']),
+        'rol'=>netx_rol_label($row['rol']),'idMiembro'=>$row['id_miembro']===null?null:(int)$row['id_miembro'],
+        'empresa'=>$row['empresa'],'telefono'=>$row['telefono'],'fechaIngreso'=>$row['fecha_ingreso'],'giro'=>$row['giro'],
+        'avatar'=>mb_strtoupper(mb_substr($row['nombre'],0,1)),'paginas'=>netx_role_pages($row['rol'])]);
+    $_SESSION['user']=$u;
     return $u;
 }
 

@@ -41,10 +41,8 @@
         return;
       }
 
-      // Reutiliza datos demo del store (mismo correo) para que el resto de pantallas siga funcionando.
-      const local = (window.NetxStore.getMembers() || [])
-        .find(m => m.email.toLowerCase() === data.user.email.toLowerCase());
-      window.NetxStore.setCurrentUser({ ...(local || {}), ...data.user, id: local ? local.id : data.user.id });
+      // La identidad procede exclusivamente de la sesión del servidor.
+      window.NetxStore.setCurrentUser(data.user);
 
       window.location.href = data.redirect || 'index.html';
     } catch (err) {

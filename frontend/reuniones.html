@@ -9,10 +9,11 @@
     content="Operación semanal de reuniones, pase de lista móvil, confirmación administrativa y cronómetro de pitch.">
 
   <!-- Bootstrap 5.3 & Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/oceano.css">
+  <link rel="stylesheet" href="assets/css/cristal.css">
   <script src="assets/js/auth.js"></script>
 </head>
 
@@ -29,7 +30,6 @@
 
     <main class="app-main" id="contenido" tabindex="-1">
       <div class="container-fluid p-3 p-lg-4">
-        <div class="local-module-note" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Vista de demostración. Los cambios de este módulo se guardan solo en este navegador.</span></div>
 
         <!-- Encabezado de página -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center page-head gap-2">
@@ -39,11 +39,7 @@
             </p>
           </div>
           <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" disabled
-              title="La programación de nuevas reuniones todavía no está implementada">
-              <i class="bi bi-calendar-plus"></i>
-              <span>Programar reunión · En preparación</span>
-            </button>
+            <button id="btnNuevaReunion" class="btn btn-outline-primary btn-sm" data-roles="administrador,coordinador">Programar reunión</button><button id="btnEditarReunion" class="btn btn-outline-primary btn-sm" data-roles="administrador,coordinador">Editar reunión</button>
             <button class="btn btn-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal"
               data-bs-target="#modalAgregarInvitado">
               <i class="bi bi-person-plus"></i>
@@ -52,32 +48,19 @@
           </div>
         </div>
 
+        <div class="mb-3"><label for="selectorReunion" class="form-label">Reunión seleccionada</label><select id="selectorReunion" class="form-select"></select><p id="sinReuniones" class="text-muted mt-2 d-none">Todavía no hay reuniones. La directiva puede programar la primera.</p></div>
         <!-- Tarjeta de la Reunión Actual -->
         <div class="session-overview card p-3 p-md-4 mb-4 border-primary-subtle bg-light">
           <div class="row align-items-center">
             <div class="col-12 col-md-8">
-              <div class="session-meta d-flex align-items-center gap-2 mb-2">
-                <span class="badge bg-success">Reunión #38 en Curso</span>
-                <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>Martes 27 de Octubre, 2026</span>
-                <span class="text-muted small"><i class="bi bi-clock me-1"></i>08:00 AM - 09:30 AM</span>
-              </div>
-              <h2 class="h5 fw-bold text-dark mb-1" id="reunionSede">Hotel Fiesta Inn Morelia - Salón Independencia</h2>
-              <div class="small text-muted">
-                Capacitación semanal: <strong class="text-dark">Estrategias de Venta Consultiva B2B</strong> (Dr.
-                Claudio Ernesto Florián)
-              </div>
+              <div class="session-meta mb-2" id="reunionMeta"></div>
+              <h2 class="h5 fw-bold text-dark mb-1" id="reunionSede">—</h2>
+              <div id="reunionCapacitacion" class="small text-muted"></div>
             </div>
             <div class="col-12 col-md-4 mt-3 mt-md-0 text-md-end">
               <img class="session-image" src="assets/img/espacio-reunion.png" alt="Espacio genérico de reunión; imagen ilustrativa" width="176" height="98" loading="lazy" decoding="async">
               <div class="small text-muted mb-2">Imagen ilustrativa</div>
-              <div class="d-flex flex-wrap justify-content-md-end gap-2">
-                <span class="badge bg-white text-dark border p-2">
-                  <i class="bi bi-people text-primary me-1"></i> 8 Miembros Registrados
-                </span>
-                <span class="badge bg-white text-dark border p-2">
-                  <i class="bi bi-person-badge text-warning me-1"></i> 2 Invitados
-                </span>
-              </div>
+              <div id="reunionConteos" class="d-flex flex-wrap justify-content-md-end gap-2"></div>
             </div>
           </div>
         </div>
@@ -85,7 +68,7 @@
         <!-- Pestañas de Navegación de la Reunión -->
         <ul class="nav nav-pills mb-4 gap-2" id="reunionesTab" role="tablist">
           <li class="nav-item" role="presentation">
-            <button class="nav-link active fw-semibold" id="tab-asistencia-admin" data-bs-toggle="pill"
+            <button class="nav-link active fw-semibold" id="tab-asistencia-admin" data-roles="administrador,coordinador" data-bs-toggle="pill"
               data-bs-target="#panel-asistencia-admin" type="button" role="tab">
               <i class="bi bi-check2-all me-1"></i> Validación de Asistencia
             </button>
@@ -93,11 +76,11 @@
           <li class="nav-item" role="presentation">
             <button class="nav-link fw-semibold" id="tab-asistencia-movil" data-bs-toggle="pill"
               data-bs-target="#panel-asistencia-movil" type="button" role="tab">
-              <i class="bi bi-phone me-1"></i> Pase de Lista Móvil
+              <i class="bi bi-phone me-1"></i> Mi asistencia
             </button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link fw-semibold" id="tab-cronometro" data-bs-toggle="pill"
+            <button class="nav-link fw-semibold" id="tab-cronometro" data-roles="administrador,coordinador" data-bs-toggle="pill"
               data-bs-target="#panel-cronometro" type="button" role="tab">
               <i class="bi bi-stopwatch me-1"></i> Cronómetro de Pitch
             </button>
@@ -176,7 +159,7 @@
                   </div>
 
                   <h3 class="h5 fw-bold text-dark mb-1">Mi Asistencia</h3>
-                  <p class="text-muted small mb-3">Reunión del 27 de Octubre de 2026</p>
+                  <p class="text-muted small mb-3">Reunión seleccionada</p>
 
                   <div class="bg-light p-3 rounded mb-3 small text-muted">
                     <div><i class="bi bi-clock me-1 text-primary"></i> 8:00 AM - 09:30 AM</div>
@@ -194,25 +177,8 @@
                   </div>
 
                   <!-- Historial Reciente (ERS pág 15) -->
-                  <h4 class="h6 fw-bold text-dark mb-2">Mi Historial Reciente</h4>
-                  <div class="list-group list-group-flush small" id="listaHistorialMovil">
-                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                      <span>20/10/26</span>
-                      <span class="badge bg-success-subtle text-success">Presente <i class="bi bi-check"></i></span>
-                      <span class="text-muted">08:00 AM</span>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                      <span>13/10/26</span>
-                      <span class="badge bg-danger-subtle text-danger">Ausente <i class="bi bi-x"></i></span>
-                      <span class="text-muted">10:01 AM</span>
-                    </div>
-                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                      <span>06/10/26</span>
-                      <span class="badge bg-info-subtle text-info">Suplente <i class="bi bi-people"></i></span>
-                      <span class="text-muted">08:05 AM</span>
-                    </div>
-                  </div>
-
+                  <h4 class="h6 fw-bold text-dark mb-2">Mi historial de asistencia</h4>
+                  <div class="list-group list-group-flush small" id="listaHistorialMovil"></div>
                 </div>
 
               </div>
@@ -229,7 +195,7 @@
                   <div class="badge bg-light text-primary border mb-2 px-3 py-1">
                     <i class="bi bi-mic-fill me-1"></i> Control de Pitch Semanal
                   </div>
-                  <h2 class="h5 fw-bold text-dark mb-3">Cronómetro de 2 Minutos</h2>
+                  <h2 class="h5 fw-bold text-dark mb-3">Cronómetro de pitch</h2>
 
                   <!-- Selector del socio en turno -->
                   <div class="mb-4 text-start">
@@ -280,78 +246,7 @@
           <!-- PESTAÑA 4: PRESENTACIONES CENTRALES DE 10 MIN -->
           <!-- ========================================================= -->
           <div class="tab-pane fade" id="panel-ponencias" role="tabpanel">
-            <div class="row g-3">
-              <div class="col-12 col-lg-6">
-                <div class="card p-3 h-100">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary">Ponente Central 1 (10 Minutos)</span>
-                    <button class="btn btn-sm btn-outline-secondary"
-                      onclick="alert('Reprogramación de ponente guardada.');">
-                      <i class="bi bi-arrow-repeat me-1"></i> Reprogramar
-                    </button>
-                  </div>
-                  <h3 class="h5 fw-bold text-dark mt-2 mb-1">Juan Pérez</h3>
-                  <div class="text-muted small mb-2">Giro: Marketing y Publicidad · Nexus Creativo</div>
-                  <div class="p-3 bg-light rounded small">
-                    <strong>Tema de Ponencia:</strong> "Estrategias de Growth Marketing B2B y Generación de Leads en
-                    Redes Sociales".
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-12 col-lg-6">
-                <div class="card p-3 h-100">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-primary">Ponente Central 2 (10 Minutos)</span>
-                    <button class="btn btn-sm btn-outline-secondary"
-                      onclick="alert('Reprogramación de ponente guardada.');">
-                      <i class="bi bi-arrow-repeat me-1"></i> Reprogramar
-                    </button>
-                  </div>
-                  <h3 class="h5 fw-bold text-dark mt-2 mb-1">María González</h3>
-                  <div class="text-muted small mb-2">Giro: IT / Desarrollo de Software · CodePoint Solutions</div>
-                  <div class="p-3 bg-light rounded small">
-                    <strong>Tema de Ponencia:</strong> "Automatización de Procesos Empresariales y Soluciones Cloud para
-                    PyMEs".
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-12">
-                <div class="card p-3">
-                  <h3 class="h6 fw-bold mb-3 text-dark">Historial de Ponencias Ejecutadas</h3>
-                  <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0">
-                      <thead class="table-light">
-                        <tr class="small text-muted">
-                          <th>Sesión</th>
-                          <th>Fecha</th>
-                          <th>Ponente</th>
-                          <th>Giro</th>
-                          <th>Tema</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>#37</td>
-                          <td>2026-10-20</td>
-                          <td>Luis Morales</td>
-                          <td>Inmobiliaria</td>
-                          <td>Oportunidades de inversión en naves industriales</td>
-                        </tr>
-                        <tr>
-                          <td>#37</td>
-                          <td>2026-10-20</td>
-                          <td>Sofía Castro</td>
-                          <td>Recursos Humanos</td>
-                          <td>Retención de talento clave en empresas medianas</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div id="listaPonencias" class="row g-3"></div>
           </div>
 
           <!-- ========================================================= -->
@@ -470,13 +365,15 @@
   </div>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="assets/js/store.js"></script>
   <script src="assets/js/components/header.js"></script>
   <script src="assets/js/components/sidebar.js"></script>
   <script src="assets/js/main.js"></script>
 
   <script>
+    const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    let reunionActualId = Number(new URLSearchParams(location.search).get('id')) || window.NetxStore.getMeetings()[0]?.id || 0;
     let pitchInterval = null;
     let pitchSegundosRestantes = 120;
     let pitchEnEjecucion = false;
@@ -487,9 +384,9 @@
       cargarSociosPitch();
 
       // Botón marcar asistencia móvil
-      document.getElementById('btnMarcarAsistenciaMovil').addEventListener('click', () => {
+      document.getElementById('btnMarcarAsistenciaMovil').addEventListener('click', async () => {
         const currentUser = window.NetxStore.getCurrentUser();
-        window.NetxStore.marcarAsistenciaMiembro(38, currentUser.id, 'Presente');
+        await window.NetxStore.marcarAsistenciaMiembro(reunionActualId, currentUser.idMiembro, 'Presente');
         document.getElementById('bannerAsistenciaMovil').className = 'alert alert-success py-2 mb-3 small d-flex align-items-center gap-2';
         document.getElementById('txtEstadoMovil').textContent = 'Asistencia enviada. El administrador confirmará pronto.';
         cargarAsistenciaAdmin();
@@ -497,14 +394,15 @@
       });
 
       // Submit Suplente
-      document.getElementById('formSuplente').addEventListener('submit', (e) => {
+      document.getElementById('formSuplente').addEventListener('submit', async (e) => {
         e.preventDefault();
         const currentUser = window.NetxStore.getCurrentUser();
         const nom = document.getElementById('inputNombreSuplente').value.trim();
         const cargo = document.getElementById('inputCargoSuplente').value.trim();
-        const descSuplente = `${nom} (${cargo})`;
+        const tel = document.getElementById("inputTelSuplente").value.trim();
+        const descSuplente = `${nom} (${cargo}) · ${tel}`;
 
-        window.NetxStore.marcarAsistenciaMiembro(38, currentUser.id, 'Suplente', descSuplente);
+        await window.NetxStore.marcarAsistenciaMiembro(reunionActualId, currentUser.idMiembro, 'Suplente', descSuplente);
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalRegistrarSuplente'));
         if (modal) modal.hide();
         document.getElementById('bannerAsistenciaMovil').className = 'alert alert-info py-2 mb-3 small d-flex align-items-center gap-2';
@@ -514,14 +412,14 @@
       });
 
       // Submit Invitado
-      document.getElementById('formInvitado').addEventListener('submit', (e) => {
+      document.getElementById('formInvitado').addEventListener('submit', async (e) => {
         e.preventDefault();
         const inv = {
           nombre: document.getElementById('invitadoNombre').value.trim(),
           empresa: document.getElementById('invitadoEmpresa').value.trim(),
           invitadoPor: document.getElementById('invitadoPorSelect').value
         };
-        window.NetxStore.agregarInvitadoReunion(38, inv);
+        await window.NetxStore.agregarInvitadoReunion(reunionActualId, inv);
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalAgregarInvitado'));
         if (modal) modal.hide();
         cargarAgendaEInvitados();
@@ -535,29 +433,29 @@
     function cargarAsistenciaAdmin() {
       if (!window.NetxStore) return;
       const tbody = document.getElementById('tablaAsistenciaAdmin');
-      const asistencias = window.NetxStore.getAttendance(38);
-      const members = window.NetxStore.getMembers();
+      const asistencias = window.NetxStore.getAttendance(reunionActualId);
+      const members = window.NetxStore.getMembers().filter(m => m.estatus === 'Activo');
 
       tbody.innerHTML = members.map(m => {
         const asis = asistencias.find(a => a.miembroId === m.id);
         const tipo = asis ? asis.tipo : 'Sin registro';
         const estado = asis ? asis.estado : 'Sin registro';
         const hora = asis ? asis.horaRegistro : '-';
-        const suplente = asis && asis.suplente ? ` <small class="text-info d-block">Suplente: ${asis.suplente}</small>` : '';
+        const suplente = asis && asis.suplente ? ` <small class="text-info d-block">Suplente: ${esc(asis.suplente)}</small>` : '';
 
         const badgeTipo = tipo === 'Presente' ? 'badge-presente' :
           tipo === 'Suplente' ? 'badge-suplente' :
             tipo === 'Inasistencia' ? 'badge-inasistencia' : 'bg-secondary';
 
-        const esInfraccion = m.faltasSinSuplente >= 2;
+        const esInfraccion = m.faltasSinSuplente > window.NetxStore.getRules().inasistenciasPermitidas;
 
         return `
           <tr>
             <td>
-              <div class="fw-bold text-dark">${m.nombre}</div>
-              <small class="text-muted">${m.empresa}</small>
+              <div class="fw-bold text-dark">${esc(m.nombre)}</div>
+              <small class="text-muted">${esc(m.empresa)}</small>
             </td>
-            <td><span class="badge bg-light text-dark border">${m.giro}</span></td>
+            <td><span class="badge bg-light text-dark border">${esc(m.giro)}</span></td>
             <td class="small text-muted">${hora}</td>
             <td>
               <span class="badge ${estado === 'Confirmada' ? 'bg-success-subtle text-success border border-success' : 'bg-warning-subtle text-warning border border-warning'} px-2 py-1">
@@ -574,7 +472,7 @@
               </span>
             </td>
             <td class="text-end pe-3">
-              <div class="btn-group btn-group-sm">
+              <div class="btn-group btn-group-sm" ${window.NetxAuth.tiene("administrador", "coordinador") ? "" : "hidden"}>
                 <button type="button" class="btn btn-outline-success" onclick="validarAsistencia(${m.id}, 'Confirmada', 'Presente')" title="Confirmar Presente">
                   <i class="bi bi-check-lg"></i>
                 </button>
@@ -584,29 +482,29 @@
                 <button type="button" class="btn btn-outline-danger" onclick="validarAsistencia(${m.id}, 'Confirmada', 'Inasistencia')" title="Marcar Inasistencia">
                   <i class="bi bi-x-lg"></i>
                 </button>
-              </div>
+              <button type="button" class="btn btn-outline-danger" onclick="validarAsistencia(${m.id}, 'Rechazada', '${tipo === 'Suplente' ? 'Suplente' : 'Presente'}')" title="Rechazar solicitud"><i class="bi bi-slash-circle"></i></button></div>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function validarAsistencia(miembroId, nuevoEstado, nuevoTipo) {
-      window.NetxStore.confirmarAsistenciaAdmin(38, miembroId, nuevoEstado, nuevoTipo);
+    async function validarAsistencia(miembroId, nuevoEstado, nuevoTipo) {
+      await window.NetxStore.confirmarAsistenciaAdmin(reunionActualId, miembroId, nuevoEstado, nuevoTipo);
       cargarAsistenciaAdmin();
       window.NetxAlert(`Asistencia actualizada a [${nuevoTipo} - ${nuevoEstado}].`);
     }
 
     function cargarAgendaEInvitados() {
       if (!window.NetxStore) return;
-      const reunion = window.NetxStore.getMeetingById(38);
+      const reunion = window.NetxStore.getMeetingById(reunionActualId);
       if (!reunion) return;
 
       const ol = document.getElementById('listaOrdenDelDia');
       ol.innerHTML = (reunion.ordenDelDia || []).map(item => `
         <li class="list-group-item d-flex justify-content-between align-items-start px-0">
           <div class="ms-2 me-auto">
-            <div class="fw-semibold text-dark">${item}</div>
+            <div class="fw-semibold text-dark">${esc(item)}</div>
           </div>
         </li>
       `).join('');
@@ -618,8 +516,8 @@
       } else {
         invitadosDiv.innerHTML = invitados.map(inv => `
           <div class="list-group-item px-0">
-            <div class="fw-bold text-dark">${inv.nombre}</div>
-            <div class="text-muted">${inv.empresa}</div>
+            <div class="fw-bold text-dark">${esc(inv.nombre)}</div>
+            <div class="text-muted">${esc(inv.empresa)}</div>
             <small class="text-primary"><i class="bi bi-person-check me-1"></i>Invitado por: ${inv.invitadoPor}</small>
           </div>
         `).join('');
@@ -628,14 +526,14 @@
       // Llenar select de miembros en form invitado
       const select = document.getElementById('invitadoPorSelect');
       const members = window.NetxStore.getMembers();
-      select.innerHTML = members.map(m => `<option value="${m.nombre}">${m.nombre}</option>`).join('');
+      select.innerHTML = members.map(m => `<option value="${esc(m.nombre)}">${esc(m.nombre)}</option>`).join('');
     }
 
     function cargarSociosPitch() {
       const select = document.getElementById('selectSocioPitch');
       const members = window.NetxStore.getMembers().filter(m => m.estatus === 'Activo');
       select.innerHTML = members.map(m => `
-        <option value="${m.id}">${m.nombre} (${m.giro} - ${m.empresa})</option>
+        <option value="${m.id}">${esc(m.nombre)} (${esc(m.giro)} - ${esc(m.empresa)})</option>
       `).join('');
     }
 
@@ -668,7 +566,7 @@
         }
       };
 
-      btnIniciar.addEventListener('click', () => {
+      btnIniciar.addEventListener('click', async () => {
         if (pitchEnEjecucion) return;
         pitchEnEjecucion = true;
         btnIniciar.classList.add('d-none');
@@ -687,7 +585,7 @@
         }, 1000);
       });
 
-      btnPausar.addEventListener('click', () => {
+      btnPausar.addEventListener('click', async () => {
         clearInterval(pitchInterval);
         pitchEnEjecucion = false;
         btnPausar.classList.add('d-none');
@@ -695,20 +593,20 @@
         txtEstado.textContent = 'Cronómetro pausado.';
       });
 
-      btnReiniciar.addEventListener('click', () => {
+      btnReiniciar.addEventListener('click', async () => {
         clearInterval(pitchInterval);
         pitchEnEjecucion = false;
         pitchSegundosRestantes = duracionBase;
         actualizarDisplay();
         btnPausar.classList.add('d-none');
         btnIniciar.classList.remove('d-none');
-        txtEstado.textContent = 'Cronómetro reiniciado a 2 minutos.';
+        txtEstado.textContent = 'Cronómetro reiniciado.';
       });
 
-      btnCompletar.addEventListener('click', () => {
+      btnCompletar.addEventListener('click', async () => {
         const socioId = Number(document.getElementById('selectSocioPitch').value);
         const tiempoUsado = duracionBase - pitchSegundosRestantes;
-        window.NetxStore.registrarPitch(38, socioId, tiempoUsado);
+        await window.NetxStore.registrarPitch(reunionActualId, socioId, tiempoUsado);
 
         // Avanzar al siguiente socio en el selector
         const select = document.getElementById('selectSocioPitch');
@@ -722,6 +620,8 @@
       actualizarDisplay();
     }
   </script>
+  <script src="assets/js/meetings-ui.js"></script>
+  <script src="assets/js/cristal.js"></script>
 </body>
 
 </html>

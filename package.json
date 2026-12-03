@@ -1,0 +1,12 @@
+{
+  "name": "netx-local",
+  "private": true,
+  "scripts": {
+    "test:integration": "node tests/operacion.e2e.cjs",
+    "test:referrals": "node tests/referidos.e2e.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "axe-core": "4.10.3"
+  }
+}

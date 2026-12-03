@@ -7,10 +7,11 @@
   <meta name="description" content="Perfil del usuario, datos comerciales y métricas personales de participación.">
 
   <!-- Bootstrap 5.3 & Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/oceano.css">
+  <link rel="stylesheet" href="assets/css/cristal.css">
   <script src="assets/js/auth.js"></script>
 </head>
 <body>
@@ -26,7 +27,6 @@
 
     <main class="app-main" id="contenido" tabindex="-1">
       <div class="container-fluid p-3 p-lg-4">
-        <div class="local-module-note" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Vista de demostración. Los cambios de este módulo se guardan solo en este navegador.</span></div>
 
         <!-- Encabezado de página -->
         <div class="page-head mb-4">
@@ -160,7 +160,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
   <script src="assets/js/store.js"></script>
   <script src="assets/js/components/header.js"></script>
   <script src="assets/js/components/sidebar.js"></script>
@@ -170,7 +170,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       cargarDatosPerfil();
 
-      document.getElementById('formPerfil').addEventListener('submit', (e) => {
+      document.getElementById('formPerfil').addEventListener('submit', async (e) => {
         e.preventDefault();
         const user = window.NetxStore.getCurrentUser();
         const updated = {
@@ -181,8 +181,7 @@
           telefono: document.getElementById('perfilInputTel').value.trim()
         };
 
-        window.NetxStore.saveMember(updated);
-        window.NetxStore.setCurrentUser(updated);
+        await window.NetxStore.saveProfile(updated);
         cargarDatosPerfil();
         window.NetxAlert('Perfil actualizado correctamente.');
       });
@@ -199,7 +198,7 @@
       document.getElementById('perfilEstatus').textContent = user.estatus;
       document.getElementById('perfilGiro').textContent = user.giro;
       document.getElementById('perfilFechaIngreso').textContent = user.fechaIngreso;
-      document.getElementById('perfilOriginador').textContent = user.originador || 'Fundador';
+      document.getElementById('perfilOriginador').textContent = window.NetxStore.getMemberById(user.idMiembro)?.originador || 'Fundador';
 
       document.getElementById('perfilInputNombre').value = user.nombre;
       document.getElementById('perfilInputEmpresa').value = user.empresa;
@@ -209,17 +208,21 @@
 
       // Calcular métricas personales
       const referidos = window.NetxStore.getReferrals();
-      const misEmitidos = referidos.filter(r => r.generadorId === user.id).length;
-      const misRecibidos = referidos.filter(r => r.receptorId === user.id).length;
+      const misEmitidos = referidos.filter(r => r.generadorId === user.idMiembro).length;
+      const misRecibidos = referidos.filter(r => r.receptorId === user.idMiembro).length;
       const ganadoCerrado = referidos
-        .filter(r => r.receptorId === user.id && r.estado === 'Ganado')
+        .filter(r => r.receptorId === user.idMiembro && r.estado === 'Ganado')
         .reduce((sum, r) => sum + (Number(r.montoGanado) || 0), 0);
 
+      const meetings = window.NetxStore.getMeetings().filter(m => m.estado === 'Finalizada' && m.fecha >= (user.fechaIngreso || '0000-01-01'));
+      const present = meetings.filter(m => window.NetxStore.getAttendance(m.id).some(a => a.miembroId === user.idMiembro && a.estado === 'Confirmada' && ['Presente','Suplente'].includes(a.tipo))).length;
+      document.getElementById('statAsistencias').textContent = meetings.length ? Math.round(present / meetings.length * 100) + '%' : '—';
       document.getElementById('statMisReferidos').textContent = misEmitidos;
       document.getElementById('statRecibidos').textContent = misRecibidos;
       document.getElementById('statNegocioGanado').textContent = `$${ganadoCerrado.toLocaleString()} MXN`;
     }
   </script>
+  <script src="assets/js/cristal.js"></script>
 </body>
 </html>
 

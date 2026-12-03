@@ -31,9 +31,12 @@ function actualizarCuota() {
   const fin = fecha(hoy);
   const cantidad = referidosCache.filter(r => r.generadorId === miIdMiembro() &&
     String(r.fechaRegistro).slice(0, 10) >= inicio && String(r.fechaRegistro).slice(0, 10) <= fin).length;
-  document.getElementById('textoCuota').textContent = `Esta semana · ${cantidad} de 2 referidos enviados${cantidad >= 2 ? ' · ¡Meta cumplida!' : ''}`;
-  document.getElementById('barraCuota').style.width = `${Math.min(cantidad / 2, 1) * 100}%`;
-  document.getElementById('progresoCuota').setAttribute('aria-valuenow', String(Math.min(cantidad, 2)));
+  const meta = window.NetxStore.getRules().cuotaReferidosSemanal || 2;
+  document.getElementById('tituloCuota').textContent = `Meta semanal: ${meta} referidos`;
+  document.getElementById('textoCuota').textContent = `Esta semana · ${cantidad} de ${meta} referidos enviados${cantidad >= meta ? ' · ¡Meta cumplida!' : ''}`;
+  document.getElementById('barraCuota').style.width = `${Math.min(cantidad / meta, 1) * 100}%`;
+  document.getElementById('progresoCuota').setAttribute('aria-valuemax', String(meta));
+  document.getElementById('progresoCuota').setAttribute('aria-valuenow', String(Math.min(cantidad, meta)));
 }
 
 function actualizarNavegacionTablero() {

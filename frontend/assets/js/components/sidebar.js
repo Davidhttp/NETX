@@ -79,7 +79,7 @@
                aria-label="Menú principal de navegación">
           <div class="offcanvas-header d-lg-none border-bottom p-3">
             <span class="brand text-primary fw-bold fs-5">
-              <span class="brand-mark me-2" aria-hidden="true"><img src="assets/img/netx-symbol.svg" alt=""></span> NETX
+              <span class="brand-mark me-2" aria-hidden="true"><img src="assets/img/netx-symbol-cristal.svg" alt=""></span> NETX
             </span>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
                     data-bs-target="#sidebar" aria-label="Cerrar menú"></button>
@@ -91,7 +91,7 @@
                 <span class="pulse-dot"></span>
                 <div>
                   <strong class="d-block text-dark">Próxima Sesión</strong>
-                  <span style="font-size: 0.78rem;">Martes 07:45 AM</span>
+                  <span style="font-size: 0.78rem;">${esc((window.NetxStore?.getMeetings() || []).filter(m => m.estado !== 'Finalizada').sort((a,b) => (a.fecha+a.horaInicio).localeCompare(b.fecha+b.horaInicio))[0]?.fecha || 'Sin sesión programada')}</span>
                 </div>
               </div>
             </div>

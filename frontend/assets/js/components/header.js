@@ -14,9 +14,9 @@
   };
 
   // Aplicar tema guardado al cargar
-  const THEMES = [['#1459cb', 'Azul NETX'], ['#102b46', 'Azul marino'], ['#087f8c', 'Aqua'], ['#087f9c', 'Cian profundo']];
-  const storedTheme = localStorage.getItem('netx_theme_oceano');
-  const savedTheme = THEMES.some(([color]) => color === storedTheme) ? storedTheme : '#1459cb';
+  const THEMES = [['#3a4452', 'Grafito y marfil'], ['#142a4d', 'Azul noche y marfil']];
+  const storedTheme = localStorage.getItem('netx_theme_cristal');
+  const savedTheme = THEMES.some(([color]) => color === storedTheme) ? storedTheme : '#3a4452';
   const aplicarTokensTema = (color) => {
     const root = document.documentElement;
     root.style.setProperty('--netx-primary', color);
@@ -30,6 +30,8 @@
       window.addEventListener('netx:user-changed', () => this.render());
       window.addEventListener('netx:avatar-changed', () => this.render());
       window.addEventListener('netx:theme-changed', () => this.render());
+      window.addEventListener('netx:notifications-updated', () => this.render());
+      window.addEventListener('netx:rules-updated', () => this.render());
       this.ensureModalsInjected();
     }
 
@@ -45,6 +47,7 @@
         nombreCapitulo: 'Capítulo Morelia'
       };
 
+      const notices = window.NetxStore?.getNotifications() || [];
       const capitulo = this.getAttribute('chapter') || rules.nombreCapitulo || 'Capítulo Morelia';
       const nombre = user.nombre || 'Diego Uriel Méndez Rodríguez';
       const rol = user.rol || 'Administrador';
@@ -69,7 +72,7 @@
 
             <!-- Logotipo Oficial NETX -->
             <a class="navbar-brand brand" href="index.html" title="Inicio NETX">
-              <span class="brand-mark" aria-hidden="true"><img src="assets/img/netx-symbol.svg" alt=""></span>
+              <span class="brand-mark" aria-hidden="true"><img src="assets/img/netx-symbol-cristal.svg" alt=""></span>
               <span class="brand-text">NETX</span>
             </a>
 
@@ -88,28 +91,17 @@
                       data-bs-toggle="dropdown" aria-expanded="false" data-bs-offset="0,8" title="Notificaciones internas del capítulo">
                 <i class="bi bi-bell"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; margin-left: -6px; margin-top: 6px;">
-                  3
+                  ${notices.length}
                   <span class="visually-hidden">notificaciones sin leer</span>
                 </span>
               </button>
               <div class="dropdown-menu dropdown-menu-end p-2 shadow" style="min-width: 300px; border-radius: 18px; border: 1px solid rgba(0,0,0,0.08);">
                 <div class="d-flex justify-content-between align-items-center px-2 py-1 mb-1 border-bottom">
                   <h6 class="dropdown-header px-0 py-0 text-primary fw-bold mb-0" style="font-size: 0.85rem;">Notificaciones del Capítulo</h6>
-                  <span class="badge bg-primary-subtle text-primary rounded-pill">3 nuevas</span>
+                  <span class="badge bg-primary-subtle text-primary rounded-pill">${notices.length} pendientes</span>
                 </div>
                 <div class="list-group list-group-flush small">
-                  <a href="reuniones.html" class="list-group-item list-group-item-action px-2 py-2 rounded-3 border-0 mb-1">
-                    <div class="fw-semibold text-dark"><i class="bi bi-calendar-check text-primary me-1"></i> Asistencia en espera</div>
-                    <small class="text-muted">Luis Morales registró asistencia para hoy.</small>
-                  </a>
-                  <a href="referidos.html" class="list-group-item list-group-item-action px-2 py-2 rounded-3 border-0 mb-1">
-                    <div class="fw-semibold text-dark"><i class="bi bi-arrow-left-right text-success me-1"></i> Nuevo referido emitido</div>
-                    <small class="text-muted">Juan Pérez envió prospecto a María González.</small>
-                  </a>
-                  <a href="reuniones.html" class="list-group-item list-group-item-action px-2 py-2 rounded-3 border-0">
-                    <div class="fw-semibold text-dark"><i class="bi bi-exclamation-triangle text-warning me-1"></i> Inasistencia registrada</div>
-                    <small class="text-muted">Pedro Rodríguez acumula 2 faltas consecutivas.</small>
-                  </a>
+                  ${notices.length ? notices.map(n => `<a class="list-group-item list-group-item-action" href="${esc(n.href)}">${esc(n.texto)}</a>`).join('') : '<span class="p-2 text-muted">No hay asistencias pendientes.</span>'}
                 </div>
               </div>
             </div>
@@ -250,7 +242,7 @@
               </div>
               <div class="modal-body p-4">
                 <p class="text-muted small mb-3">
-                  Elige tu acento azul o aqua. Los colores de alerta y de los estados se mantienen.
+                  Elige el acento de esta propuesta. Los colores de alerta y de los estados se mantienen.
                 </p>
                 <div class="d-grid gap-2">
                   ${THEMES.map(([color, label]) => `<button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center gap-3 p-3 text-start" onclick="window.NetxComponents.aplicarColorTema('${color}')"><span aria-hidden="true" style="width:24px;height:24px;border-radius:8px;background:${color}"></span><strong>${label}</strong></button>`).join('')}
@@ -365,7 +357,7 @@
 
   window.NetxComponents.aplicarColorTema = (hexColor) => {
     if (!THEMES.some(([color]) => color === hexColor)) return;
-    localStorage.setItem('netx_theme_oceano', hexColor);
+    localStorage.setItem('netx_theme_cristal', hexColor);
     aplicarTokensTema(hexColor);
     window.dispatchEvent(new CustomEvent('netx:theme-changed'));
   };

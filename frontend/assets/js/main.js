@@ -61,11 +61,12 @@
       <div class="d-flex">
         <div class="toast-body">
           <i class="bi ${tipo === 'danger' ? 'bi-x-circle' : tipo === 'warning' ? 'bi-exclamation-triangle' : 'bi-check-circle'} me-2"></i>
-          ${mensaje}
+          <span class="netx-toast-message"></span>
         </div>
         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
       </div>`;
 
+    toastEl.querySelector('.netx-toast-message').textContent = mensaje;
     container.appendChild(toastEl);
     if (window.bootstrap && window.bootstrap.Toast) {
       const toast = new window.bootstrap.Toast(toastEl, { delay: 4000 });

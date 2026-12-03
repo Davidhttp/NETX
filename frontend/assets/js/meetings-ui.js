@@ -1,0 +1,63 @@
+(() => {
+ 'use strict';
+ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const canManage=()=>window.NetxAuth.tiene('administrador','coordinador');
+ let editing=null;
+ function renderMeeting() {
+  const store=window.NetxStore,meeting=store.getMeetingById(reunionActualId),role=canManage();
+  const selector=document.getElementById('selectorReunion');
+  selector.innerHTML=store.getMeetings().map(m=>`<option value="${m.id}">#${m.id} · ${escape(m.fecha)} · ${escape(m.estado)} · ${escape(m.sede)}</option>`).join('');
+  selector.value=String(reunionActualId);
+  document.getElementById('sinReuniones').classList.toggle('d-none',Boolean(meeting));
+  document.getElementById('reunionMeta').textContent=meeting?`Reunión #${meeting.id} · ${meeting.fecha} · ${meeting.horaInicio}–${meeting.horaFin} · ${meeting.estado}`:'Sin reunión seleccionada';
+  document.getElementById('reunionSede').textContent=meeting?.sede||'Programa tu primera reunión';
+  document.getElementById('reunionCapacitacion').textContent=meeting?.capacitacion?.tema?`Capacitación: ${meeting.capacitacion.tema} · ${meeting.capacitacion.instructor}`:'Sin capacitación registrada';
+  const attendance=store.getAttendance(reunionActualId);
+  document.getElementById('reunionConteos').textContent=`${attendance.filter(a=>a.estado==='Confirmada').length} asistencias confirmadas · ${meeting?.invitados?.length||0} invitados`;
+  document.getElementById('btnEditarReunion').disabled=!meeting||meeting.estado==='Finalizada';
+  for(const button of document.querySelectorAll('[data-bs-target="#modalAgregarInvitado"]')) {button.classList.toggle('d-none',!role);button.disabled=!meeting||meeting.estado==='Finalizada';}
+  for(const id of ['btnMarcarAsistenciaMovil','btnCompletarPitch','btnIniciarPitch']) document.getElementById(id).disabled=!meeting||meeting.estado==='Finalizada'||(id!=='btnMarcarAsistenciaMovil'&&!role);
+  document.querySelector('[data-bs-target="#modalRegistrarSuplente"]').disabled=!meeting||meeting.estado==='Finalizada';
+  const own=attendance.find(a=>a.miembroId===store.getCurrentUser().idMiembro);
+  document.getElementById('txtEstadoMovil').textContent=own?`${own.tipo} · ${own.estado}`:'Todavía no registras asistencia en esta reunión.';
+  const ownHistory=store.getMeetings().map(m=>({meeting:m,record:store.getAttendance(m.id).find(a=>a.miembroId===store.getCurrentUser().idMiembro)})).filter(x=>x.record);
+  document.getElementById('listaHistorialMovil').innerHTML=ownHistory.map(x=>`<div class="list-group-item">${escape(x.meeting.fecha)} · ${escape(x.record.tipo)} · ${escape(x.record.estado)}</div>`).join('')||'<p class="text-muted">Sin registros.</p>';
+  document.getElementById('listaPonencias').innerHTML=(meeting?.ponentesPrincipales||[]).map((s,i)=>`<div class="col-12 col-lg-6"><article class="card p-3 h-100"><span class="text-muted small">Presentación ${i+1} · ${store.getRules().duracionPresentacionMinutos} minutos</span><h3 class="h5 mt-2">${escape(s.nombre)}</h3><p>${escape(s.tema)}</p></article></div>`).join('')||'<p class="text-muted">Sin presentaciones programadas. La directiva puede asignarlas al editar la reunión.</p>';
+  if(!meeting) {document.getElementById('listaOrdenDelDia').innerHTML='';document.getElementById('listaInvitados').innerHTML='';}
+  cargarAsistenciaAdmin();cargarAgendaEInvitados();cargarSociosPitch();
+ }
+ function field(id,label,type='text',required=true) {return `<div class="mb-3"><label class="form-label" for="${id}">${label}</label><input class="form-control" id="${id}" type="${type}" ${required?'required':''} maxlength="200"></div>`;}
+ function openEditor(meeting) {
+  editing=meeting;
+  const form=document.getElementById('formReunion');form.reset();
+  document.getElementById('meetingError').textContent='';
+  const defaults=window.NetxStore.getRules();
+  const values={meetingDate:meeting?.fecha||'',meetingStart:meeting?.horaInicio||'08:00',meetingEnd:meeting?.horaFin||'09:30',meetingVenue:meeting?.sede||defaults.sedeHabitual,meetingState:meeting?.estado||'Programada',meetingAgenda:(meeting?.ordenDelDia||[]).join('\n'),meetingTraining:meeting?.capacitacion?.tema||'',meetingInstructor:meeting?.capacitacion?.instructor||''};
+  Object.entries(values).forEach(([id,value])=>document.getElementById(id).value=value);
+  const members=window.NetxStore.getMembers().filter(m=>m.estatus==='Activo');
+  document.getElementById('meetingSpeakers').innerHTML=Array.from({length:defaults.presentacionesPorReunion},(_,i)=>`<div class="row mb-3"><div class="col-sm-6"><label for="speaker${i}" class="form-label">Ponente ${i+1} (opcional)</label><select id="speaker${i}" class="form-select"><option value="">Sin asignar</option>${members.map(m=>`<option value="${m.id}">${escape(m.nombre)}</option>`).join('')}</select></div><div class="col-sm-6"><label for="topic${i}" class="form-label">Tema</label><input id="topic${i}" class="form-control" maxlength="200"></div></div>`).join('');
+  (meeting?.ponentesPrincipales||[]).forEach((s,i)=>{if(document.getElementById('speaker'+i)){document.getElementById('speaker'+i).value=s.miembroId;document.getElementById('topic'+i).value=s.tema;}});
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalReunion')).show();
+ }
+ document.addEventListener('DOMContentLoaded',()=>{
+  const wrapper=document.createElement('div');wrapper.innerHTML=`<div class="modal fade" id="modalReunion" tabindex="-1" aria-labelledby="meetingTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 id="meetingTitle" class="h5 modal-title">Programar o editar reunión</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><form id="formReunion"><div class="modal-body">${field('meetingDate','Fecha','date')}${field('meetingStart','Hora de inicio','time')}${field('meetingEnd','Hora de fin','time')}${field('meetingVenue','Sede')}<label class="form-label" for="meetingState">Estado</label><select id="meetingState" class="form-select mb-3"><option>Programada</option><option>En curso</option><option>Finalizada</option></select><label for="meetingAgenda" class="form-label">Orden del día (una actividad por línea)</label><textarea id="meetingAgenda" class="form-control mb-3" rows="4" maxlength="9000"></textarea>${field('meetingTraining','Tema de capacitación','text',false)}${field('meetingInstructor','Instructor','text',false)}<h3 class="h6">Presentaciones centrales</h3><div id="meetingSpeakers"></div><p id="meetingError" class="text-danger" role="alert"></p></div><div class="modal-footer"><button class="btn btn-primary" type="submit">Guardar reunión</button></div></form></div></div></div>`;document.body.append(wrapper);
+  document.getElementById('btnNuevaReunion').addEventListener('click',()=>openEditor(null));
+  document.getElementById('btnEditarReunion').addEventListener('click',()=>openEditor(window.NetxStore.getMeetingById(reunionActualId)));
+  document.getElementById('selectorReunion').addEventListener('change',event=>{
+   clearInterval(pitchInterval);pitchEnEjecucion=false;document.getElementById('btnReiniciarPitch').click();
+   reunionActualId=Number(event.target.value);renderMeeting();
+  });
+  document.getElementById('formReunion').addEventListener('submit',async event=>{
+   event.preventDefault();const submit=event.submitter;submit.disabled=true;
+   try {
+    const value=id=>document.getElementById(id).value;
+    const speakers=Array.from({length:window.NetxStore.getRules().presentacionesPorReunion},(_,i)=>({miembroId:Number(value('speaker'+i)),tema:value('topic'+i)})).filter(s=>s.miembroId);
+    const result=await window.NetxStore.saveMeeting({id:editing?.id,fecha:value('meetingDate'),horaInicio:value('meetingStart'),horaFin:value('meetingEnd'),sede:value('meetingVenue'),estado:value('meetingState'),ordenDelDia:value('meetingAgenda').split('\n').map(s=>s.trim()).filter(Boolean),capacitacion:{tema:value('meetingTraining'),instructor:value('meetingInstructor')},ponentesPrincipales:speakers});
+    reunionActualId=result.id;renderMeeting();bootstrap.Modal.getInstance(document.getElementById('modalReunion')).hide();window.NetxAlert('Reunión guardada en MySQL.');
+   } catch(error) {document.getElementById('meetingError').textContent=error.message;} finally {submit.disabled=false;}
+  });
+  renderMeeting();
+  // La directiva ve nuevas solicitudes sin tener que recargar la página.
+  setInterval(()=>{if(!document.hidden&&!document.querySelector('.modal.show')&&!pitchEnEjecucion) window.NetxStore.refresh().then(renderMeeting).catch(()=>{});},15000);
+ });
+})();

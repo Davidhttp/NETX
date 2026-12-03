@@ -54,3 +54,11 @@ node tests/contraste.e2e.cjs
 ```
 
 Usa las variables de conexión de las pruebas anteriores. No crea registros: revisa 19 vistas y diálogos con sesión de administrador, incluidos los indicadores de asistencia y membresía. Los casos con fondo de imagen, controles nativos o superposiciones se guardan para revisión manual cuando axe no puede determinar el fondo. El resultado es una comprobación de contraste de esas vistas, no una certificación completa de accesibilidad. Si se define `NETX_E2E_SCREENSHOTS`, guarda capturas y el informe JSON.
+
+## Operación completa y diseño Cristal
+
+Antes de iniciar la rama nueva ejecutar `php backend/scripts/migrate.php` sobre una BD previamente inicializada. Consultar `docs/FUNCIONALIDAD_ACTUAL.md` para el alcance y las limitaciones de verificación.
+
+`node tests/operacion.e2e.cjs` comprueba con PHP/MySQL reales: permisos, exclusividad de giro, persistencia de miembros/perfil/reglas, programación de reuniones y ponentes, invitados, confirmación de asistencia, pitch, cierre de reunión, revocación de sesiones y totales/gráficas del panel. Usa las mismas variables `NETX_E2E_*` descritas arriba y requiere una base desechable. Crea registros y cambia reglas; no usar en una BD de uso real.
+
+La suite nueva no se ejecutó en esta PC porque Windows bloqueó PHP. La comprobación de interfaz con API simulada no sustituye esta suite ni la aceptación de David/PO. El workflow `.github/workflows/integration.yml` prepara una base MySQL temporal y ejecuta ambas suites al publicar la rama o abrir un PR.
