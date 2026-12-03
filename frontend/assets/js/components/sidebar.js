@@ -15,6 +15,13 @@
     { grupo: 'Operación Semanal' },
     { clave: 'reuniones', texto: 'Reuniones y Pitches',  icono: 'bi-calendar-event-fill', href: 'reuniones.html' },
     { clave: 'referidos', texto: 'Embudo de Referidos',  icono: 'bi-arrow-left-right',    href: 'referidos.html' },
+    { clave:'invitados',texto:'Invitados y Prospectos',icono:'bi-person-plus',href:'invitados.html' },
+    { grupo:'Administración' },
+    { clave:'finanzas',texto:'Cuotas y Estado de Cuenta',icono:'bi-wallet2',href:'finanzas.html' },
+    { clave:'cumplimiento',texto:'Cumplimiento',icono:'bi-shield-check',href:'cumplimiento.html' },
+    { clave:'reportes',texto:'Reportes y Desempeño',icono:'bi-bar-chart',href:'reportes.html' },
+    { clave:'usuarios',texto:'Usuarios y Permisos',icono:'bi-person-gear',href:'usuarios.html' },
+    { clave:'notificaciones',texto:'Avisos y Buzón',icono:'bi-bell',href:'notificaciones.html' },
     { grupo: 'Cuenta' },
     { clave: 'perfil',    texto: 'Mi Perfil',            icono: 'bi-person-circle',       href: 'perfil.html' },
   ];

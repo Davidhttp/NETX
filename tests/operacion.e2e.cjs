@@ -36,7 +36,7 @@ if(!base||!password||process.env.NETX_E2E_DISPOSABLE!=='1') throw Error('Se requ
   await api(memberContext,'attendance.php','POST',{reunionId:rid,tipo:'Presente'},409);
   await api(admin,'meetings.php','PATCH',{id:rid,action:'guest',invitado:{nombre:'Invitado',empresa:'Empresa',invitadoPor:'Nombre actualizado'}});
   state=await api(admin,'state.php');assert.equal(state.reuniones.find(m=>m.id===rid).invitados.length,1);assert.equal(state.asistencias.find(a=>a.reunionId===rid&&a.miembroId===saved.id).pitchTiempoSeg,30);
-  assert.ok(!state.notificaciones.some(n=>n.href.endsWith(String(rid))));
+  assert.ok(!state.notificaciones.some(n=>!n.id&&n.href.endsWith(String(rid))));
   await api(admin,'meetings.php','PATCH',{...meeting,id:rid,estado:'Finalizada'});
   await api(admin,'attendance.php','PATCH',{reunionId:rid,miembroId:saved.id,tipo:'Inasistencia',estado:'Confirmada'},409);
   // La cuenta inactivada pierde una sesión previamente abierta.

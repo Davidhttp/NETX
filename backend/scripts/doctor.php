@@ -13,8 +13,8 @@ try {
  if(!$report['pdo_mysql']||!$report['mbstring']) throw new RuntimeException('Faltan extensiones PHP.');
  $db=netx_db(); $report['connected']=true;
  $tables=$db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
- $report['schemaReady']=!array_diff(['usuarios','miembros','referidos','reuniones','asistencias','configuracion_capitulo'],$tables);
- if(in_array('usuarios',$tables,true)&&in_array('roles',$tables,true)) $report['hasAdmin']=(int)$db->query("SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE r.nombre='administrador' AND u.activo=1")->fetchColumn()>0;
+ $report['schemaReady']=!array_diff(['usuarios','miembros','referidos','reuniones','asistencias','configuracion_capitulo','visitas','conceptos_cuota','cargos','pagos','incidencias','notificaciones','correo_salida','auditoria'],$tables);
+ if(in_array('usuarios',$tables,true)&&in_array('roles',$tables,true)) $report['hasAdmin']=(int)$db->query("SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE r.nombre IN ('administrador','administrador_general') AND u.activo=1")->fetchColumn()>0;
 } catch(Throwable $e) { $report['message']='Revisa que MySQL esté iniciado, las extensiones PHP y los datos de .env.'; }
 echo json_encode($report,JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT).PHP_EOL;
 exit($report['connected']&&$report['schemaReady']?0:1);

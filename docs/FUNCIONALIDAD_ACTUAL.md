@@ -2,7 +2,7 @@
 
 Revisión: 2 de diciembre de 2026.
 
-**Referencia de alcance:** se completaron rotación automática, historial anual, reprogramación y seguimiento de originadores para ajustarse al MVP de la planeación entregada. Consulta [AUDITORIA_REQUISITOS.md](AUDITORIA_REQUISITOS.md) para la trazabilidad y los módulos financieros, disciplinarios y de auditoría que ese mismo plan difiere. No se modificaron los documentos originales. La aceptación formal sigue a cargo del PO.
+**Ampliación posterior autorizada:** también se implementaron finanzas, sanciones, invitados con cupo/conversión, roles adicionales, avisos/buzón local, reportes e índice y auditoría. Consulta [RETO_FUNCIONAL.md](RETO_FUNCIONAL.md) para uso, contratos y límites. Se mantiene ejecución local y correo local por elección del usuario. No se modificaron los documentos originales. La aceptación formal sigue a cargo del PO/profesor.
 
 **Negocio ganado:** en Referidos, el botón Registrar negocio ganado permite al receptor o administrador cerrar un referido con monto real. Ver desglose explica qué registros suman el total. El Dashboard enlaza a este historial. Sin ventas cerradas el total permanece en cero; no se generan ingresos ficticios.
 
@@ -21,6 +21,12 @@ Revisión: 2 de diciembre de 2026.
 | Referidos | GET/POST/PATCH existentes, validación de duplicados activos y monto ganado. Cuota semanal leída de las reglas reales. |
 | Dashboard | Totales desde registros reales, sesiones finalizadas, referidos desde el lunes, negocio ganado, oportunidades activas y gráficas. Sin sumas artificiales ni cifras de muestra. |
 | Presentación | Diseño Cristal, gráficas horizontales y dona, recuadros rectangulares con contorno grafito. Colores de estados conservados. |
+| Finanzas | Catálogo vigente, cargos únicos por periodo, abonos con centavos, saldo, vencidos, anulaciones y estado de cuenta por socio. |
+| Cumplimiento | Propuestas calculadas con evidencia, umbrales configurables, resolución/ratificación por directiva, suspensión/baja y revocación con historial. |
+| Invitados | Socios invitan con cupo transaccional; cuentas visitantes limitadas, asistencia separada, prospectos y conversión a miembro conservando usuario y originador. |
+| Avisos y correo | Notificaciones internas y preferencias por categoría; buzón local y descarga MIME. SMTP disponible mediante configuración privada; pruebas solo en receptor local. |
+| Reportes y roles | Roles adicionales, indicadores por alcance, índice configurable y CSV; historial de capacitación y pitch/asistencia. |
+| Auditoría | Consulta/verificación de cadena SHA-256 y triggers MySQL de solo anexado. |
 
 Las preferencias de tema, foto y menú son locales al navegador. Los módulos operativos dejaron de guardar sus registros en localStorage. Los datos antiguos de demostración del navegador no se importan automáticamente a MySQL.
 

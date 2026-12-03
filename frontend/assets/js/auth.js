@@ -38,7 +38,7 @@
 
   // 3. ¿Puede este rol ver esta página?
   const archivo = (location.pathname.split('/').pop() || 'index.html').replace(/\.html?$/, '') || 'index';
-  const CLAVE = { index: 'panel', miembros: 'miembros', reglas: 'reglas', reuniones: 'reuniones', referidos: 'referidos', perfil: 'perfil' };
+  const CLAVE = { index: 'panel', miembros: 'miembros', reglas: 'reglas', reuniones: 'reuniones', referidos: 'referidos', perfil: 'perfil',finanzas:'finanzas',cumplimiento:'cumplimiento',invitados:'invitados',notificaciones:'notificaciones',reportes:'reportes',usuarios:'usuarios' };
   const clave = CLAVE[archivo];
   if (clave && !user.paginas.includes(clave)) {
     document.documentElement.style.display = 'none';
@@ -49,7 +49,7 @@
   window.NetxAuth = {
     user: actual,
     rol: user.rolClave,                                   // administrador | coordinador | miembro
-    tiene: (...roles) => roles.includes(user.rolClave),
+    tiene: (...roles) => roles.includes(user.rolClave)||(user.rolClave==='administrador_general'&&roles.includes('administrador')),
     puedeVer: (c) => user.paginas.includes(c),
   };
 
@@ -59,7 +59,7 @@
 
     document.querySelectorAll('[data-roles]').forEach((el) => {
       const roles = el.dataset.roles.split(',').map(r => r.trim());
-      if (!roles.includes(user.rolClave)) el.classList.add('d-none');
+      if (!window.NetxAuth.tiene(...roles)) el.classList.add('d-none');
     });
 
     // Si la pestaña activa quedó oculta, activar la primera visible.

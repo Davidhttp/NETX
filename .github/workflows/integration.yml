@@ -53,5 +53,7 @@ jobs:
       - run: node tests/celular.e2e.cjs
       - run: node tests/negocio-ganado.e2e.cjs
       - run: node tests/planeacion.e2e.cjs
+      - run: node tests/gestion.e2e.cjs
+      - run: node tests/correo.cjs
       - if: failure()
         run: tail -100 /tmp/netx-php.log || true

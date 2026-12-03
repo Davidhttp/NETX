@@ -2,6 +2,8 @@
 
 Revisión: 2 de diciembre de 2026. Esta revisión corrige la afirmación demasiado amplia de que todo el proyecto estaba terminado. Una prueba aprobada de un módulo no acredita todos los requisitos de los documentos ni sustituye la aceptación del PO.
 
+**Ampliación solicitada después de esta revisión:** se implementaron los módulos antes pendientes. Estado y operación actual en [RETO_FUNCIONAL.md](RETO_FUNCIONAL.md). La distinción de alcance del plan se conserva como evidencia del documento entregado; no se usa para excluir funciones que el usuario autorizó completar posteriormente.
+
 ## Fuentes revisadas
 
 Se contrastaron los seis archivos proporcionados: NETX_ERSL.pdf (22 páginas), las dos versiones Word NETX_ERSL.docx y NETX_ERSL (1).docx, Planeacion_NETX_Corregida_12oct2026.pdf (35 páginas), NETX_Reto_Ingenieria_de_Software.pptx (40 diapositivas) y NETX_Business_Model_Canvas_Resuelto.pdf (4 páginas). No se modificaron estos originales.
@@ -33,7 +35,7 @@ Se corrigió un fallo real: el campo anterior tenía min=1 y step=100, que hací
 | Oportunidades activas | Referidos aún abiertos; la columna Registro muestra su fecha, no un monto supuesto. |
 | Categorías de referidos | Cinco giros con más referidos recibidos del historial completo. No mide ingresos por giro. |
 | Asistencia | Registros y socios activos de la última reunión En curso/Finalizada cuya fecha no sea futura. Las Programadas no sustituyen esa sesión. Si no existe, muestra un estado vacío. |
-| Campana | Solicitudes pendientes de asistencia, consultadas en reuniones cada 15 segundos; no es un sistema completo de notificaciones generales. |
+| Campana y buzón | Avisos persistentes de reuniones, asistencia, referidos, negocios, invitados, cuotas y cumplimiento; preferencias y buzón local. El procesador CLI permite ejecución sin navegador. |
 
 La vista antigua del puerto 18067 es una maqueta con datos ficticios y sin guardado. La aplicación real es PHP/MySQL en el puerto 8000.
 
@@ -48,10 +50,10 @@ La vista antigua del puerto 18067 es una maqueta con datos ficticios y sin guard
 | HU-16 de la planeación corregida: rotación de dos ponentes | Implementada: cola de socios activos, priorizando quienes aún no tienen turno y después la asignación más antigua. Completa dos turnos con reglas iniciales, diez minutos por presentación. Incluye previsualización y asignación serializada en servidor. El administrador puede ajustar las reglas y hacer una asignación manual. |
 | HU-17 de la planeación corregida: historial anual de presentaciones | Implementada en Reuniones: filtros por año, ponente y estado; distingue realizadas de programadas. Reprogramar intercambia dos turnos entre reuniones abiertas, conserva temas y registra el movimiento. No permite alterar reuniones finalizadas. |
 | Seguimiento de originadores y meta anual | Implementado: conserva el originador y calcula ingresos originados en últimos doce meses contra la meta configurada. Visible en detalle del miembro y perfil. Se mantiene también el conteo del año calendario en la API. |
-| RF-10 / HU-23, HU-24, HU-25 | Conceptos de cuotas, cargos/pagos y estado de cuenta no implementados como módulo financiero. Historias diferidas en la planeación. |
-| RF-11 / HU-26, HU-27 | Cambiar manualmente el estatus del socio no sustituye el proceso completo de escalamiento, ratificación y trazabilidad disciplinaria. Pendiente; historias diferidas. |
-| RF-12 / HU-29, HU-30 | Las notificaciones parciales de asistencia no cubren alertas de todos los módulos ni una bitácora inmutable de auditoría. Pendiente; historias diferidas. |
-| Aceptación y entrega | David/PO debe revisar y aceptar. No se han certificado carga de diez usuarios concurrentes, todos los navegadores ni todos los requisitos no funcionales. |
+| RF-10 / HU-23, HU-24, HU-25 | Implementados: conceptos, cargos, pagos/abonos, saldos, vencidos, anulaciones y estado de cuenta propio. Se completaron por ampliación posterior aunque el plan los difiere. |
+| RF-11 / HU-26, HU-27 | Implementados: propuestas por faltas/adeudos, escalera configurable, evidencia, ratificación, suspensión/baja y revocación por directiva con historial. |
+| RF-12 / HU-29, HU-30 | Implementados: avisos generales, preferencias, buzón local, soporte SMTP y auditoría verificable de solo anexado. Envío externo no configurado por elección de buzón local. |
+| Aceptación y entrega | David/PO/profesor deben revisar y aceptar. Pasaron diez consultas concurrentes; no se certifica con eso toda carga de producción ni todos los requisitos no funcionales. La demostración por Internet aún requiere acuerdo/despliegue autorizado. |
 
 La presentación menciona acceso por Internet para demostración; el usuario eligió ejecución local. No se hizo despliegue público. Si la evaluación exige acceso remoto, debe acordarse ese cambio de alcance con el PO/docente.
 
@@ -59,7 +61,7 @@ La presentación menciona acceso por Internet para demostración; el usuario eli
 
 La nueva prueba `tests/negocio-ganado.e2e.cjs` usa una base MySQL aislada: crea un referido, bloquea montos inválidos y usuarios sin permiso, cierra por 35000.50, conserva el generador, impide un segundo cierre y verifica persistencia, desglose y sumas en Dashboard/perfil y consulta dentro del teléfono. Ese monto es exclusivamente un caso de prueba, no un ingreso real del capítulo.
 
-Se completaron los huecos de producto detectados en las historias comprometidas del MVP y se mantuvo GNC como ampliación funcional. La aceptación formal de los criterios y el DoD corresponde al PO/equipo: no se reemplaza con esta revisión. Para declarar completo el ERS general también hacen falta los módulos que la propia planeación difiere. La rama y el PR son una entrega para revisión, no una aprobación ni una fusión en main.
+Se completaron los huecos del MVP y después los módulos adicionales detectados al comparar el reto. La aceptación formal de los criterios y el DoD corresponde al PO/equipo: no se reemplaza con esta revisión. La rama y el PR son una entrega para revisión, no una aprobación ni una fusión en main. Internet, correo externo y revisión formal conservan los límites descritos en RETO_FUNCIONAL.md.
 
 ## Contratos añadidos sin modificar los documentos entregados
 

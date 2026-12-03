@@ -19,6 +19,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/_bootstrap.php';
+$guard=netx_require_login();if(netx_external($guard))json_out(['success'=>false,'message'=>'Los visitantes no tienen acceso a referidos de socios.'],403);
 
 const NETX_ESTADOS_REFERIDO = ['Referido', 'Contacto', 'Reunión 1-a-1', 'Oportunidad', 'Cotización', 'Ganado', 'Perdido'];
 const NETX_ESTADOS_ACTIVOS  = ['Referido', 'Contacto', 'Reunión 1-a-1', 'Oportunidad', 'Cotización'];
@@ -100,6 +101,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
     case 'GET':
         $where  = [];
         $params = [];
+        if(!netx_directiva($user)){$where[]='(r.id_generador=:ownGen OR r.id_receptor=:ownRec)';$params['ownGen']=(int)($user['idMiembro']??0);$params['ownRec']=(int)($user['idMiembro']??0);}
 
         foreach (['receptor' => 'r.id_receptor', 'generador' => 'r.id_generador'] as $param => $col) {
             if (isset($_GET[$param]) && $_GET[$param] !== '') {
@@ -271,7 +273,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
 
             // Solo el receptor (quien trabaja la oportunidad) o un administrador mueve el embudo.
             $esReceptor = (int)($user['idMiembro'] ?? 0) === (int)$actual['id_receptor'];
-            if (!$esReceptor && ($user['rolClave'] ?? '') !== 'administrador') {
+            if (!$esReceptor && !netx_admin($user)) {
                 $pdo->rollBack();
                 json_out(['success' => false, 'message' => 'Solo el socio receptor o un administrador puede mover este referido.'], 403);
             }

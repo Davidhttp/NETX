@@ -18,7 +18,7 @@ $status=$old['estatus']??'Activo'; $origin=$old['id_referido_por']??null;
 $date=$old['fecha_ingreso']??date('Y-m-d');
 if(!$self) {
  $giro=netx_field($data,'giro',100);$st=$db->prepare('SELECT id_categoria FROM categorias WHERE nombre=? AND activa=1');$st->execute([$giro]);$category=(int)$st->fetchColumn();
- $rol=strtolower(netx_field($data,'rol',50));$st=$db->prepare('SELECT id_rol FROM roles WHERE nombre=?');$st->execute([$rol]);$rolId=(int)$st->fetchColumn();
+ $rol=str_replace(' ','_',strtolower(netx_field($data,'rol',50)));if(in_array($rol,['invitado','prospecto'],true))json_out(['success'=>false,'message'=>'Las cuentas visitantes se crean en Usuarios; aquí se registran socios.'],422);$st=$db->prepare('SELECT id_rol FROM roles WHERE nombre=?');$st->execute([$rol]);$rolId=(int)$st->fetchColumn();
  $status=netx_field($data,'estatus',20);
  if(!$category||!$rolId||!in_array($status,['Activo','Suspendido','Baja'],true)) json_out(['success'=>false,'message'=>'Giro, rol o estatus inválido.'],422);
  $date=netx_field($data,'fechaIngreso',10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
@@ -35,16 +35,23 @@ if(!$old && strlen($password)<10) json_out(['success'=>false,'message'=>'La cont
 if($password!==''&&strlen($password)<10) json_out(['success'=>false,'message'=>'La nueva contraseña debe tener al menos 10 caracteres.'],422);
 try {
  $db->beginTransaction();
+ $db->query('SELECT id FROM configuracion_capitulo WHERE id=1 FOR UPDATE')->fetch();
  if($old && $old['id_usuario']) {
   $uid=(int)$old['id_usuario'];
   $db->prepare('UPDATE usuarios SET nombre=?,correo=?,id_rol=?,activo=? WHERE id_usuario=?')->execute([$nombre,$email,$rolId,$status==='Activo'?1:0,$uid]);
   if($password!=='') $db->prepare('UPDATE usuarios SET password_hash=? WHERE id_usuario=?')->execute([password_hash($password,PASSWORD_DEFAULT),$uid]);
  } else {
   if(strlen($password)<10) json_out(['success'=>false,'message'=>'Define una contraseña inicial de al menos 10 caracteres.'],422);
-  $db->prepare('INSERT INTO usuarios(nombre,correo,password_hash,id_rol,activo) VALUES(?,?,?,?,?)')->execute([$nombre,$email,password_hash($password,PASSWORD_DEFAULT),$rolId,$status==='Activo'?1:0]);$uid=(int)$db->lastInsertId();
+  $visitId=(int)($data['invitadoId']??0);$visit=null;
+  if($visitId){$st=$db->prepare("SELECT * FROM visitas WHERE id=? AND estado IN ('Prospecto','Asistio','Confirmado','Registrado') FOR UPDATE");$st->execute([$visitId]);$visit=$st->fetch();if(!$visit||strtolower($visit['email'])!==strtolower($email))json_out(['success'=>false,'message'=>'La visita no está disponible o el correo no coincide.'],409);$origin=(int)$visit['anfitrion_id'];}
+  $existing=null;if($visit){$st=$db->prepare("SELECT u.id_usuario FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol LEFT JOIN miembros m ON m.id_usuario=u.id_usuario WHERE u.correo=? AND r.nombre IN ('invitado','prospecto') AND m.id_miembro IS NULL FOR UPDATE");$st->execute([$email]);$existing=$st->fetchColumn();}
+  if($existing){$uid=(int)$existing;$db->prepare('UPDATE usuarios SET nombre=?,password_hash=?,id_rol=?,activo=? WHERE id_usuario=?')->execute([$nombre,password_hash($password,PASSWORD_DEFAULT),$rolId,$status==='Activo'?1:0,$uid]);}
+  else{$db->prepare('INSERT INTO usuarios(nombre,correo,password_hash,id_rol,activo) VALUES(?,?,?,?,?)')->execute([$nombre,$email,password_hash($password,PASSWORD_DEFAULT),$rolId,$status==='Activo'?1:0]);$uid=(int)$db->lastInsertId();}
  }
  if($old) $db->prepare('UPDATE miembros SET nombre=?,empresa=?,telefono=?,id_categoria=?,fecha_ingreso=?,activo=?,estatus=?,id_referido_por=?,id_usuario=? WHERE id_miembro=?')->execute([$nombre,$empresa,$telefono,$category,$date,$status==='Activo'?1:0,$status,$origin,$uid,$id]);
  else { $db->prepare('INSERT INTO miembros(nombre,empresa,telefono,id_categoria,fecha_ingreso,activo,estatus,id_referido_por,id_usuario) VALUES(?,?,?,?,?,?,?,?,?)')->execute([$nombre,$empresa,$telefono,$category,$date,$status==='Activo'?1:0,$status,$origin,$uid]);$id=(int)$db->lastInsertId(); }
+ if(isset($visit)&&$visit){$db->prepare("UPDATE visitas SET estado='Convertido',miembro_convertido_id=? WHERE id=?")->execute([$id,$visit['id']]);netx_audit('Convertir invitado a miembro','visitas',$visit['id'],['miembro_id'=>$id,'originador_id'=>$origin]);}
+ if(!$self&&$status==='Activo')netx_assert_capacity();
  $db->commit();
 } catch(PDOException $e) {
  if($db->inTransaction()) $db->rollBack();

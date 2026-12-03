@@ -5,7 +5,7 @@ require_once __DIR__.'/../config/database.php';
 $db=netx_db();
 if((int)$db->query("SELECT GET_LOCK('netx_first_admin',10)")->fetchColumn()!==1) throw new RuntimeException('Otra instalación está en curso.');
 try {
- if((int)$db->query("SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE r.nombre='administrador' AND u.activo=1")->fetchColumn()>0) {
+ if((int)$db->query("SELECT COUNT(*) FROM usuarios u JOIN roles r ON r.id_rol=u.id_rol WHERE r.nombre IN ('administrador','administrador_general') AND u.activo=1")->fetchColumn()>0) {
   echo "Ya existe una cuenta administradora. No se cambió su contraseña.\n";exit;
  }
  $email=trim((string)getenv('NETX_ADMIN_EMAIL'));$password=(string)getenv('NETX_ADMIN_PASSWORD');

@@ -12,9 +12,13 @@ require_once __DIR__ . '/database.php';
 
 /** Páginas (claves del sidebar) permitidas por rol. */
 const NETX_PAGINAS = [
-    'administrador' => ['panel', 'miembros', 'reglas', 'reuniones', 'referidos', 'perfil'],
-    'coordinador'   => ['panel', 'reuniones', 'referidos', 'perfil'],
-    'miembro'       => ['panel', 'reuniones', 'referidos', 'perfil'],
+    'administrador' => ['panel','miembros','reglas','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes','usuarios'],
+    'administrador_general' => ['panel','miembros','reglas','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes','usuarios'],
+    'presidente' => ['panel','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes'],
+    'coordinador'   => ['panel','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes'],
+    'miembro'       => ['panel','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes'],
+    'invitado' => ['panel','perfil','invitados','notificaciones'],
+    'prospecto' => ['panel','perfil','invitados','notificaciones'],
 ];
 
 /** Nombre de archivo (sin extensión) => clave de página. */
@@ -25,6 +29,8 @@ const NETX_ARCHIVO_A_PAGINA = [
     'reuniones' => 'reuniones',
     'referidos' => 'referidos',
     'perfil'    => 'perfil',
+    'finanzas'=>'finanzas','cumplimiento'=>'cumplimiento','invitados'=>'invitados',
+    'notificaciones'=>'notificaciones','reportes'=>'reportes','usuarios'=>'usuarios',
 ];
 
 function netx_role_pages(string $rolClave): array
@@ -65,6 +71,8 @@ function netx_rol_label(string $rolBd): string
         'administrador' => 'Administrador',
         'coordinador'   => 'Coordinador',
         'miembro'       => 'Miembro',
+        'administrador_general'=>'Administrador general','presidente'=>'Presidente',
+        'invitado'=>'Invitado','prospecto'=>'Prospecto',
     ][strtolower($rolBd)] ?? 'Miembro';
 }
 
@@ -99,7 +107,7 @@ function netx_require_login(): array
 function netx_require_role(string ...$roles): array
 {
     $u = netx_require_login();
-    if (!in_array($u['rolClave'] ?? '', $roles, true)) {
+    if (!in_array($u['rolClave'] ?? '', $roles, true) && !(($u['rolClave']??'')==='administrador_general'&&in_array('administrador',$roles,true))) {
         json_out(['success' => false, 'message' => 'No tienes permiso para esta acción.'], 403);
     }
     return $u;

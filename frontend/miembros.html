@@ -159,6 +159,8 @@
                   <option value="Miembro">Miembro</option>
                   <option value="Coordinador">Coordinador</option>
                   <option value="Administrador">Administrador</option>
+                  <option value="Administrador general">Administrador general</option>
+                  <option value="Presidente">Presidente / director</option>
                 </select>
               </div>
             </div>
@@ -432,6 +434,7 @@
 
       const datos = {
         id: idVal ? Number(idVal) : null,
+        invitadoId: Number(document.getElementById('invitadoConversionId')?.value)||null,
         nombre: document.getElementById('inputNombre').value.trim(),
         giro: document.getElementById('inputGiro').value,
         empresa: document.getElementById('inputEmpresa').value.trim(),
@@ -567,6 +570,7 @@
       modal.show();
     }
   </script>
+  <script src="assets/js/portal.js"></script>
   <script src="assets/js/cristal.js"></script>
 </body>
 </html>

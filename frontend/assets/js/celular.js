@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const pages={index:['Dashboard','panel'],miembros:['Miembros','miembros'],reglas:['Reglas del capítulo','reglas'],reuniones:['Reuniones y asistencia','reuniones'],referidos:['Referidos','referidos'],perfil:['Mi perfil','perfil']};
+ Object.assign(pages,{finanzas:['Cuotas y estado de cuenta','finanzas'],cumplimiento:['Cumplimiento','cumplimiento'],invitados:['Invitados','invitados'],notificaciones:['Avisos y buzón','notificaciones'],reportes:['Reportes','reportes'],usuarios:['Usuarios y permisos','usuarios']});
  const sizes={compacto:[360,740],estandar:[390,780],amplio:[430,844]};
  const frame=document.getElementById('phoneApp'),stage=document.querySelector('.phone-stage'),dock=document.getElementById('phoneDock'),device=document.getElementById('phoneDevice'),select=document.getElementById('phonePage'),status=document.getElementById('phoneStatus'),desktop=document.getElementById('desktopLink');
  let size='estandar';

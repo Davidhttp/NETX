@@ -17,6 +17,7 @@ if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') === false) {
 }
 
 $body     = json_decode(file_get_contents('php://input') ?: '', true) ?? [];
+if(!is_array($body)||!is_string($body['email']??null)||!is_string($body['password']??null))json_out(['success'=>false,'message'=>'Ingresa correo y contraseña como texto.'],422);
 $email    = strtolower(trim((string)($body['email'] ?? '')));
 $password = (string)($body['password'] ?? '');
 

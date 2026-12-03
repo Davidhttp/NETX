@@ -52,11 +52,12 @@ function netx_members(): array {
  ],$rows);
 }
 function netx_meetings(): array {
- return array_map(function($r){
+ $visits=[];foreach(netx_db()->query("SELECT v.reunion_id,v.nombre,v.empresa,m.nombre invitadoPor FROM visitas v JOIN miembros m ON m.id_miembro=v.anfitrion_id WHERE v.estado<>'Cancelado'") as $v)$visits[(int)$v['reunion_id']][]=['nombre'=>$v['nombre'],'empresa'=>$v['empresa'],'invitadoPor'=>$v['invitadoPor']];
+ return array_map(function($r)use($visits){
   $data=json_decode($r['datos'],true);
   return array_replace($data,['id'=>(int)$r['id'],'numero'=>(int)$r['id'],'fecha'=>$r['fecha'],
    'horaInicio'=>substr($r['hora_inicio'],0,5),'horaFin'=>substr($r['hora_fin'],0,5),
-   'sede'=>$r['sede'],'estado'=>$r['estado']]);
+   'sede'=>$r['sede'],'estado'=>$r['estado'],'invitadosRegistrados'=>$visits[(int)$r['id']]??[]]);
  },netx_db()->query('SELECT * FROM reuniones ORDER BY fecha DESC,hora_inicio DESC,id DESC')->fetchAll());
 }
 // La cola usa todas las asignaciones vigentes: evita repetir al programar varias reuniones.
@@ -78,6 +79,7 @@ function netx_attendance(): array {
   'reunionId'=>(int)$r['reunion_id'],'miembroId'=>(int)$r['miembro_id'],
   'estado'=>$r['estado'],'tipo'=>$r['tipo'],'horaRegistro'=>$r['hora_registro'],
   'suplente'=>$r['suplente'],'pitchRealizado'=>(bool)$r['pitch_realizado'],'pitchTiempoSeg'=>(int)$r['pitch_tiempo_seg']
+  ,'puntualidad'=>$r['puntualidad'],'causa'=>$r['causa'],'observaciones'=>$r['observaciones']
  ],netx_db()->query('SELECT * FROM asistencias')->fetchAll());
 }
 function netx_referrals(): array {
@@ -85,7 +87,7 @@ function netx_referrals(): array {
   'id'=>(int)$r['id'],'generadorId'=>(int)$r['id_generador'],'receptorId'=>(int)$r['id_receptor'],
   'generadorNombre'=>$r['generador_nombre'],'receptorNombre'=>$r['receptor_nombre'],
   'prospectoNombre'=>$r['prospecto_nombre'],'prospectoEmpresa'=>$r['prospecto_empresa'],
-  'estado'=>$r['estado'],'montoGanado'=>(float)$r['monto_ganado'],'fechaRegistro'=>$r['fecha_registro'],
+  'estado'=>$r['estado'],'montoGanado'=>(float)$r['monto_ganado'],'fechaRegistro'=>$r['fecha_registro'],'fechaActualizacion'=>$r['fecha_actualizacion'],
   'giroRequerido'=>$r['giro_requerido'],'giroReceptor'=>$r['giro_receptor']
  ],netx_db()->query('SELECT ref.*,g.nombre generador_nombre,rc.nombre receptor_nombre,c.nombre giro_receptor FROM referidos ref JOIN miembros g ON g.id_miembro=ref.id_generador JOIN miembros rc ON rc.id_miembro=ref.id_receptor JOIN categorias c ON c.id_categoria=rc.id_categoria ORDER BY ref.fecha_registro DESC,ref.id DESC')->fetchAll());
 }

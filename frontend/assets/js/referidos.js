@@ -150,7 +150,7 @@ async function api(url, opciones = {}) {
 }
 
 const miIdMiembro = () => window.NetxAuth?.user?.idMiembro ?? null;
-const soyAdmin    = () => window.NetxAuth?.rol === 'administrador';
+const soyAdmin    = () => window.NetxAuth?.tiene('administrador');
 
 document.addEventListener('DOMContentLoaded', () => {
   cargarReceptoresSelect();

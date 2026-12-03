@@ -6,7 +6,7 @@ $user=netx_require_login();
 if($_SERVER['REQUEST_METHOD']!=='GET') json_out(['success'=>false,'message'=>'Método no permitido.'],405);
 $members=netx_members();
 // El directorio básico es común; los datos de contacto completos son privados.
-if(($user['rolClave']??'')!=='administrador') foreach($members as &$member) {
+if(!netx_admin($user)) foreach($members as &$member) {
  if($member['id']!==($user['idMiembro']??null)) { $member['email']=''; $member['telefono']=''; }
 }
 unset($member);
@@ -23,12 +23,15 @@ if($latest) foreach($members as $member) {
 }
 $notifications=[];
 $openIds=array_column(array_filter($meetings,fn($m)=>$m['estado']!=='Finalizada'),'id');
-if(in_array($user['rolClave'],['administrador','coordinador'],true)) foreach($attendance as $a) {
+if(netx_admin($user)||in_array($user['rolClave'],['presidente','coordinador'],true)) foreach($attendance as $a) {
  if($a['estado']!=='Pendiente'||!in_array($a['reunionId'],$openIds,true)) continue;
  $names=array_column($members,'nombre','id');
  $notifications[]=['texto'=>($names[$a['miembroId']]??'Socio').' · asistencia pendiente en reunión #'.$a['reunionId'],'href'=>'reuniones.html?id='.$a['reunionId']];
 }
-if(!in_array($user['rolClave'],['administrador','coordinador'],true)) $attendance=array_values(array_filter($attendance,fn($a)=>$a['miembroId']===($user['idMiembro']??null)));
+if(!netx_admin($user)&&!in_array($user['rolClave'],['presidente','coordinador'],true)) $attendance=array_values(array_filter($attendance,fn($a)=>$a['miembroId']===($user['idMiembro']??null)));
+$st=netx_db()->prepare('SELECT id,texto,href FROM notificaciones WHERE usuario_id=? AND leida=0 ORDER BY id DESC LIMIT 20');$st->execute([$user['id']]);$notifications=array_merge($notifications,$st->fetchAll());
+if(netx_external($user))json_out(['success'=>true,'miembros'=>[],'categorias'=>[],'reglas'=>[],'reuniones'=>[],'asistencias'=>[],'referidos'=>[],'reunionAsistencia'=>null,'distribucionAsistencia'=>[],'notificaciones'=>$st->fetchAll()?:array_values(array_filter($notifications,fn($n)=>isset($n['id'])))]);
+$refs=netx_referrals();if(!netx_directiva($user))$refs=array_values(array_filter($refs,fn($r)=>$r['generadorId']===($user['idMiembro']??0)||$r['receptorId']===($user['idMiembro']??0)));
 json_out(['success'=>true,'miembros'=>$members,'categorias'=>netx_db()->query('SELECT nombre FROM categorias WHERE activa=1 ORDER BY nombre')->fetchAll(PDO::FETCH_COLUMN),
  'reglas'=>netx_rules(),'reuniones'=>$meetings,'asistencias'=>$attendance,
- 'referidos'=>netx_referrals(),'reunionAsistencia'=>$latest,'distribucionAsistencia'=>$distribution,'notificaciones'=>$notifications]);
+ 'referidos'=>$refs,'reunionAsistencia'=>$latest,'distribucionAsistencia'=>$distribution,'notificaciones'=>$notifications]);

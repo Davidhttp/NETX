@@ -49,7 +49,7 @@
 
       const notices = window.NetxStore?.getNotifications() || [];
       const file = location.pathname.split('/').pop().replace(/\.html$/, '');
-      const phonePage = ['index','miembros','reglas','reuniones','referidos','perfil'].includes(file) ? file : 'index';
+      const phonePage = ['index','miembros','reglas','reuniones','referidos','perfil','finanzas','cumplimiento','invitados','notificaciones','reportes','usuarios'].includes(file) ? file : 'index';
       const capitulo = this.getAttribute('chapter') || rules.nombreCapitulo || 'Capítulo Morelia';
       const nombre = user.nombre || 'Diego Uriel Méndez Rodríguez';
       const rol = user.rol || 'Administrador';
@@ -104,10 +104,11 @@
                   <span class="badge bg-primary-subtle text-primary rounded-pill">${notices.length} pendientes</span>
                 </div>
                 <div class="list-group list-group-flush small">
-                  ${notices.length ? notices.map(n => `<a class="list-group-item list-group-item-action" href="${esc(n.href)}">${esc(n.texto)}</a>`).join('') : '<span class="p-2 text-muted">No hay asistencias pendientes.</span>'}
+                  ${notices.length ? notices.map(n => `<a class="list-group-item list-group-item-action" href="${esc(n.href)}">${esc(n.texto)}</a>`).join('') : '<span class="p-2 text-muted">No hay avisos pendientes.</span>'}
+                  </div>
+                  <a class="dropdown-item small" href="notificaciones.html">Ver avisos y buzón</a>
                 </div>
               </div>
-            </div>
 
             <!-- Menú Desplegable del Usuario -->
             <div class="dropdown">

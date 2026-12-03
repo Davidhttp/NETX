@@ -40,7 +40,7 @@
     validarExclusividadGiro(giro,ignore=null) { const m=state.miembros.find(m=>m.id!==Number(ignore)&&m.estatus==='Activo'&&m.giro===giro);return m?{disponible:false,ocupadoPor:m.nombre,empresa:m.empresa}:{disponible:true}; },
     saveMember:data=>write('member-save.php',data.id?'PUT':'POST',data),
     async saveProfile(data) {
-      await write('member-save.php?profile=1','PUT',data);
+      await write(user?.idMiembro?'member-save.php?profile=1':'users.php','PUT',user?.idMiembro?data:{...data,action:'perfil'});
       user=(await request('me.php')).user; window.NetxAuth.user=user;
       window.dispatchEvent(new CustomEvent('netx:user-changed'));return user;
     },
@@ -52,7 +52,7 @@
     getMeetingById:id=>state.reuniones.find(m=>m.id===Number(id))||null,
     saveMeeting:data=>write('meetings.php',data.id?'PATCH':'POST',data),
     getAttendance:rid=>state.asistencias.filter(a=>a.reunionId===Number(rid)),
-    marcarAsistenciaMiembro(reunionId,miembroId,tipo='Presente',suplente=null) {return write('attendance.php','POST',{reunionId,tipo,suplente});},
+    marcarAsistenciaMiembro(reunionId,miembroId,tipo='Presente',suplente=null,extras={}) {return write('attendance.php','POST',{reunionId,tipo,suplente,...extras});},
     confirmarAsistenciaAdmin(reunionId,miembroId,estado,tipo) {return write('attendance.php','PATCH',{reunionId,miembroId,estado,tipo});},
     registrarPitch(reunionId,miembroId,tiempoSegundos) {return write('attendance.php','PATCH',{action:'pitch',reunionId,miembroId,tiempoSegundos});},
     agregarInvitadoReunion(id,invitado) {return write('meetings.php','PATCH',{id,action:'guest',invitado});},

@@ -94,6 +94,8 @@
                       </label>
                       <input type="number" class="form-control" id="inasistenciasPermitidas" min="0" max="2" placeholder="Ej. 2" required>
                       <div class="form-text small text-muted">Superar este umbral activa advertencia de revisión directiva.</div>
+                      <label for="capacidadLugar" class="form-label small mt-3">Capacidad predeterminada de la sede</label><input id="capacidadLugar" type="number" min="1" max="10000" class="form-control" required>
+                      <label for="diasRecordatorio" class="form-label small mt-3">Días de anticipación de recordatorios</label><input id="diasRecordatorio" type="number" min="0" max="30" class="form-control" required>
                     </div>
 
                     <div class="col-12 col-md-6">
@@ -241,6 +243,8 @@
         const nuevasReglas = {
           cuotaReferidosSemanal: Number(document.getElementById('cuotaReferidos').value),
           inasistenciasPermitidas: Number(document.getElementById('inasistenciasPermitidas').value),
+          capacidadLugar: Number(document.getElementById('capacidadLugar').value),
+          diasRecordatorio: Number(document.getElementById('diasRecordatorio').value),
           duracionPitchSegundos: Number(document.getElementById('duracionPitch').value),
           duracionPresentacionMinutos: Number(document.getElementById('duracionPresentacion').value),
           presentacionesPorReunion: Number(document.getElementById('presentacionesPorReunion').value),
@@ -271,6 +275,8 @@
 
       document.getElementById('cuotaReferidos').value = r.cuotaReferidosSemanal;
       document.getElementById('inasistenciasPermitidas').value = r.inasistenciasPermitidas;
+      document.getElementById('capacidadLugar').value = r.capacidadLugar??40;
+      document.getElementById('diasRecordatorio').value = r.diasRecordatorio??1;
       document.getElementById('duracionPitch').value = r.duracionPitchSegundos;
       document.getElementById('duracionPresentacion').value = r.duracionPresentacionMinutos;
       document.getElementById('presentacionesPorReunion').value = r.presentacionesPorReunion;
@@ -291,6 +297,7 @@
       document.getElementById('badgeMetaAnual').textContent = `${r.metaIngresoAnual} socio / año`;
     }
   </script>
+  <script src="assets/js/portal.js"></script>
   <script src="assets/js/cristal.js"></script>
 </body>
 </html>
