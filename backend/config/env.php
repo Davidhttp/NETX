@@ -23,7 +23,9 @@ function netx_load_env(?string $path = null): void
 
         [$key, $value] = array_map('trim', explode('=', $line, 2));
 
-        if (preg_match('/^(["\'])(.*)\1/', $value, $m)) {
+        if (str_starts_with($value, '"') && is_string($decoded = json_decode($value, true))) {
+            $value = $decoded; // Valores escritos como cadenas JSON por preparar-local.ps1.
+        } elseif (preg_match('/^(["\'])(.*)\1/', $value, $m)) {
             $value = $m[2];                                   // valor entre comillas
         } else {
             $value = trim(preg_replace('/\s+#.*$/', '', $value)); // quita comentario al final

@@ -26,20 +26,14 @@ Las preferencias de tema, foto y menú son locales al navegador. Los módulos op
 - Se creó el esquema y la migración SQL en una base MySQL 8 aislada (`netx_operacion_schema_test`), sin tocar los datos de la base de uso.
 - Pasaron pruebas de formularios de miembros, perfil, reglas, reuniones y ponentes con respuestas de API **simuladas**; no prueban la persistencia PHP/MySQL.
 - Pasaron búsqueda, detalle, formulario de referidos, movimiento reducido, vistas móviles y auditoría automática de contraste en siete pantallas de la vista de diseño. Los fondos complejos y controles nativos mantienen revisión visual adicional.
-- **La ejecución en esta PC continúa bloqueada:** Windows bloquea `C:\php\php.exe` mediante Control de aplicaciones. No se modificaron las protecciones del equipo.
+- **Arranque local resuelto:** PHP 8.3.37 instalado desde WinGet funciona con pdo_mysql y mbstring. La aplicación real está en http://127.0.0.1:8000, conectada a MySQL. El PHP anterior no se borró y no se desactivaron protecciones de Windows.
 - **Pasaron las suites reales** `tests/operacion.e2e.cjs` y `tests/referidos.e2e.cjs` con PHP 8.3, MySQL 8 y Chromium en GitHub Actions, ejecución [47002471036](https://github.com/Davidhttp/NETX/actions/runs/47002471036), commit `d12a99664870e250bbc4ecb2c6f4ee18840b81fa`. También pasó aplicar la migración dos veces. Se comprobó persistencia, permisos, exclusividad, perfil, reglas, reuniones, invitados, asistencia, pitch, gráficas y CP-12/CP-13.
 
-La validación de integración está aprobada en el entorno de pruebas. Esto no significa que PHP esté funcionando en esta PC: su arranque local sigue pendiente. El PO/David conserva la aceptación final; no se cierran historias ni se fusiona main automáticamente.
+La validación de integración está aprobada tanto en GitHub Actions como en esta PC, donde pasaron ambas suites con PHP/MySQL locales y una base separada de la de uso. También pasó la instalación sobre una base nueva y la conservación de cuentas al repetirla. El PO/David conserva la aceptación final; no se cierran historias ni se fusiona main automáticamente.
 
-## Ejecución cuando PHP esté disponible
+## Arranque local y otra computadora
 
-Desde la raíz del repositorio, con PHP 8.3, pdo_mysql, mbstring y MySQL 8:
-
-1. Configurar `.env` local con los parámetros de MySQL (ver `.env.example`). No publicar contraseñas.
-2. En una base nueva, importar `database/NETX_DB.sql`. En una base existente, respaldarla y conservar sus registros.
-3. Ejecutar `php backend/scripts/migrate.php`. Es incremental y puede repetirse; agrega estado de miembro, reuniones, asistencias y configuración.
-4. Solo si se necesita una base de pruebas, ejecutar `php backend/scripts/seed_users.php`. Este seed actualiza cuentas de demostración y contraseñas: no usarlo para preparar datos reales existentes.
-5. Ejecutar `.\iniciar-local.ps1` (o `php -S 127.0.0.1:8000 router.php`) y abrir `http://127.0.0.1:8000/frontend/login.html`.
+Abre `ABRIR-NETX.cmd` para iniciar la instalación existente. En otra PC con PHP 8.3 y MySQL 8, abre primero `PREPARAR-NETX.cmd`: configura la conexión privada, prepara tablas y solicita la primera cuenta si no hay administrador. Se conservan los datos y las cuentas existentes. Sigue [INSTALACION_LOCAL.md](INSTALACION_LOCAL.md) para los pasos y el diagnóstico. Los accesos usan PHP directamente y no necesitan habilitar archivos PowerShell.
 
 La interfaz incluye Bootstrap 5.3.3, Bootstrap Icons 1.11.3 y Chart.js 4.4.1 en archivos locales con sus licencias. No requiere un hosting público. La fotografía de avatar remota opcional sí puede necesitar internet; subir una foto local evita esa dependencia.
 

@@ -62,3 +62,9 @@ Antes de iniciar la rama nueva ejecutar `php backend/scripts/migrate.php` sobre 
 `node tests/operacion.e2e.cjs` comprueba con PHP/MySQL reales: permisos, exclusividad de giro, persistencia de miembros/perfil/reglas, programación de reuniones y ponentes, invitados, confirmación de asistencia, pitch, cierre de reunión, revocación de sesiones y totales/gráficas del panel. Usa las mismas variables `NETX_E2E_*` descritas arriba y requiere una base desechable. Crea registros y cambia reglas; no usar en una BD de uso real.
 
 La suite nueva no se ejecutó en esta PC porque Windows bloqueó PHP. Sí pasó contra PHP/MySQL reales en GitHub Actions: ejecución 47002471036, commit d12a99664870e250bbc4ecb2c6f4ee18840b81fa. La comprobación de interfaz con API simulada se mantiene separada de esa aceptación técnica. David/PO conserva la aprobación final. El workflow `.github/workflows/integration.yml` prepara una base MySQL temporal y ejecuta ambas suites al publicar la rama o abrir un PR.
+
+## Instalación y pruebas locales Windows
+
+`NETX_E2E_DISPOSABLE=1 node tests/instalacion.cjs` crea una base aislada y comprueba instalación nueva, migraciones repetibles, diagnóstico, primera cuenta y conservación de contraseña. `NETX_TEST_PHP` permite indicar el ejecutable PHP. El entorno MySQL debe permitir crear esa base.
+
+El 2 de diciembre de 2026 también pasaron `operacion.e2e.cjs` y `referidos.e2e.cjs` con PHP 8.3.37 y MySQL locales en esta PC, usando una base separada de la de uso. La limitación anterior de PHP bloqueado se resolvió instalando PHP 8.3 mediante WinGet sin modificar protecciones. Ver docs/INSTALACION_LOCAL.md.
