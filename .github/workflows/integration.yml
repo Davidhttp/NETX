@@ -2,7 +2,7 @@ name: Integración PHP y bases de datos
 on:
   pull_request:
   push:
-    branches: [feature/netx-funcional-cristal]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -72,3 +72,30 @@ jobs:
         run: node tests/hosting.cjs
       - if: failure()
         run: tail -100 /tmp/netx-php.log || true
+  desplegar-alwaysdata:
+      needs: integration
+      if: github.repository == 'ElFalsoLicenciado/NETX-IS' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      runs-on: ubuntu-24.04
+      concurrency:
+        group: despliegue-alwaysdata
+        cancel-in-progress: false
+      env:
+        AD_USER: ${{ secrets.AD_USER }}
+        AD_HOST: ${{ secrets.AD_HOST }}
+      steps:
+        - uses: actions/checkout@v4
+        - name: Preparar SSH
+          run: |
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "${{ secrets.AD_SSH_KEY }}" > ~/.ssh/id_ed25519
+            chmod 600 ~/.ssh/id_ed25519
+            printf '%s\n' "${{ secrets.AD_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+        - name: Subir la versión
+          run: |
+              git archive --format=tar.gz HEAD public backend frontend database \
+              | ssh "$AD_USER@$AD_HOST" "mkdir -p ~/netx/releases/$GITHUB_SHA
+              && tar -xzf - -C ~/netx/releases/$GITHUB_SHA"
+        - name: Activar
+          run: ssh "$AD_USER@$AD_HOST" "bash ~/netx/deploy.sh $GITHUB_SHA"
+        - name: Comprobar
+          run: curl -fsS "https://$AD_USER.alwaysdata.net/healthz"
