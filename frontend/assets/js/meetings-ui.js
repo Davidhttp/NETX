@@ -14,15 +14,15 @@
   document.getElementById('reunionSede').textContent=meeting?.sede||'Programa tu primera reunión';
   document.getElementById('reunionCapacitacion').textContent=meeting?.capacitacion?.tema?`Capacitación: ${meeting.capacitacion.tema} · ${meeting.capacitacion.instructor} · ${meeting.capacitacion.duracionMinutos||10} min`:'Sin capacitación registrada';
   const attendance=store.getAttendance(reunionActualId);
-  document.getElementById('reunionConteos').textContent=`${attendance.filter(a=>a.estado==='Confirmada').length} asistencias confirmadas · ${meeting?.invitados?.length||0} invitados`;
+  document.getElementById('reunionConteos').textContent=`${attendance.filter(a=>a.estado==='Confirmada'&&['Presente','Suplente'].includes(a.tipo)).length} asistencias confirmadas · ${attendance.filter(a=>a.estado==='Confirmada'&&a.tipo==='Inasistencia').length} inasistencias registradas · ${meeting?.invitados?.length||0} invitados`;
   document.getElementById('btnEditarReunion').disabled=!meeting||meeting.estado==='Finalizada';
   for(const button of document.querySelectorAll('[data-bs-target="#modalAgregarInvitado"]')) {button.classList.toggle('d-none',!role);button.disabled=!meeting||meeting.estado==='Finalizada';}
   for(const id of ['btnMarcarAsistenciaMovil','btnCompletarPitch','btnIniciarPitch']) document.getElementById(id).disabled=!meeting||meeting.estado==='Finalizada'||(id!=='btnMarcarAsistenciaMovil'&&!role);
   document.querySelector('[data-bs-target="#modalRegistrarSuplente"]').disabled=!meeting||meeting.estado==='Finalizada';
   const own=attendance.find(a=>a.miembroId===store.getCurrentUser().idMiembro);
-  document.getElementById('txtEstadoMovil').textContent=own?`${own.tipo} · ${own.estado}`:'Todavía no registras asistencia en esta reunión.';
+  document.getElementById('txtEstadoMovil').textContent=own?resultadoAsistencia(own).texto:'Todavía no registras asistencia en esta reunión.';
   const ownHistory=store.getMeetings().map(m=>({meeting:m,record:store.getAttendance(m.id).find(a=>a.miembroId===store.getCurrentUser().idMiembro)})).filter(x=>x.record);
-  document.getElementById('listaHistorialMovil').innerHTML=ownHistory.map(x=>`<div class="list-group-item">${escape(x.meeting.fecha)} · ${escape(x.record.tipo)} · ${escape(x.record.estado)}</div>`).join('')||'<p class="text-muted">Sin registros.</p>';
+  document.getElementById('listaHistorialMovil').innerHTML=ownHistory.map(x=>`<div class="list-group-item">${escape(x.meeting.fecha)} · ${resultadoAsistencia(x.record).texto}${x.record.tipo==='Suplente'&&x.record.suplente?` · ${escape(x.record.suplente)}`:''}</div>`).join('')||'<p class="text-muted">Sin registros.</p>';
   document.getElementById('listaPonencias').innerHTML=(meeting?.ponentesPrincipales||[]).map((s,i)=>`<div class="col-12 col-lg-6"><article class="card p-3 h-100"><span class="text-muted small">Presentación ${i+1} · ${s.duracionMinutos||store.getRules().duracionPresentacionMinutos} minutos</span><h3 class="h5 mt-2">${escape(s.nombre)}</h3><p>${escape(s.tema)}</p><p class="small fw-semibold">${escape(s.estadoPonencia||'Pendiente')}</p>${role&&(meeting.estado!=='Finalizada'||window.NetxAuth.tiene('administrador'))&&(s.estadoPonencia!=='Realizada'||window.NetxAuth.tiene('administrador'))?`<button type="button" class="btn btn-sm btn-outline-primary" data-result="${meeting.id}" data-member="${s.miembroId}">Registrar resultado</button>`:''}</article></div>`).join('')||'<p class="text-muted">Sin presentaciones programadas. La directiva puede asignarlas al editar la reunión.</p>';
   if(!meeting) {document.getElementById('listaOrdenDelDia').innerHTML='';document.getElementById('listaInvitados').innerHTML='';}
   cargarAsistenciaAdmin();cargarAgendaEInvitados();cargarSociosPitch();
@@ -85,6 +85,7 @@
   });
   renderMeeting();
   window.addEventListener('netx:presentations-saved',renderMeeting);
+  window.addEventListener('netx:attendance-updated',renderMeeting);
   // La directiva ve nuevas solicitudes sin tener que recargar la página.
   setInterval(()=>{if(!document.hidden&&!document.querySelector('.modal.show')&&!pitchEnEjecucion) window.NetxStore.refresh().then(renderMeeting).catch(()=>{});},15000);
  });

@@ -125,8 +125,7 @@
                       <th>Miembro</th>
                       <th>Giro / Empresa</th>
                       <th>Hora de Envío</th>
-                      <th>Estado Validación</th>
-                      <th>Tipo Asistencia</th>
+                      <th>Resultado de asistencia</th>
                       <th>Faltas Previas</th>
                       <th class="text-end pe-3">Acción Directiva</th>
                     </tr>
@@ -468,6 +467,15 @@
       configurarCronometro();
     });
 
+    function resultadoAsistencia(asis) {
+      if (!asis) return { texto: 'Sin registro', clase: 'bg-light text-muted border', detalle: 'Aún no hay solicitud.' };
+      if (asis.estado === 'Rechazada') return { texto: 'Solicitud rechazada', clase: 'badge-inasistencia', detalle: 'No acredita asistencia.' };
+      if (asis.estado === 'Pendiente') return { texto: 'Pendiente de revisión', clase: 'bg-warning-subtle text-warning border border-warning', detalle: asis.tipo === 'Suplente' ? 'Solicitud con suplente.' : 'Solicitud presencial.' };
+      if (asis.tipo === 'Inasistencia') return { texto: 'Inasistencia registrada', clase: 'badge-inasistencia', detalle: '' };
+      if (asis.tipo === 'Suplente') return { texto: 'Suplente confirmado', clase: 'badge-suplente', detalle: '' };
+      return { texto: 'Asistencia confirmada', clase: 'badge-presente', detalle: '' };
+    }
+
     function cargarAsistenciaAdmin() {
       if (!window.NetxStore) return;
       const tbody = document.getElementById('tablaAsistenciaAdmin');
@@ -477,13 +485,9 @@
       tbody.innerHTML = members.map(m => {
         const asis = asistencias.find(a => a.miembroId === m.id);
         const tipo = asis ? asis.tipo : 'Sin registro';
-        const estado = asis ? asis.estado : 'Sin registro';
         const hora = asis ? asis.horaRegistro : '-';
-        const suplente = asis && asis.suplente ? ` <small class="text-info d-block">Suplente: ${esc(asis.suplente)}</small>` : '';
-
-        const badgeTipo = tipo === 'Presente' ? 'badge-presente' :
-          tipo === 'Suplente' ? 'badge-suplente' :
-            tipo === 'Inasistencia' ? 'badge-inasistencia' : 'bg-secondary';
+        const resultado = resultadoAsistencia(asis);
+        const suplente = asis?.tipo === 'Suplente' && asis.suplente ? ` <small class="text-muted d-block">${asis.estado === 'Confirmada' ? 'Suplente' : 'Suplente solicitado'}: ${esc(asis.suplente)}</small>` : '';
 
         const esInfraccion = m.faltasSinSuplente > window.NetxStore.getRules().inasistenciasPermitidas;
 
@@ -496,12 +500,8 @@
             <td><span class="badge bg-light text-dark border">${esc(m.giro)}</span></td>
             <td class="small text-muted">${esc(hora)}<br>${esc(asis?.puntualidad||'')}<br><small>${esc(asis?.causa||'')} ${esc(asis?.observaciones||'')}</small></td>
             <td>
-              <span class="badge ${estado === 'Confirmada' ? 'bg-success-subtle text-success border border-success' : 'bg-warning-subtle text-warning border border-warning'} px-2 py-1">
-                ${estado}
-              </span>
-            </td>
-            <td>
-              <span class="badge ${badgeTipo} px-2 py-1">${tipo}</span>
+              <span class="badge ${resultado.clase} px-2 py-1">${resultado.texto}</span>
+              ${resultado.detalle ? `<small class="text-muted d-block">${resultado.detalle}</small>` : ''}
               ${suplente}
             </td>
             <td>
@@ -541,7 +541,7 @@
       }
       await window.NetxStore.confirmarAsistenciaAdmin(reunionActualId, miembroId, nuevoEstado, nuevoTipo);
       cargarAsistenciaAdmin();
-      window.NetxAlert(`Asistencia actualizada a [${nuevoTipo} - ${nuevoEstado}].`);
+      window.NetxAlert(resultadoAsistencia({ tipo: nuevoTipo, estado: nuevoEstado }).texto + '.');
     }
 
     function cargarAgendaEInvitados() {
