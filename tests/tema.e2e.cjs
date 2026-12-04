@@ -14,6 +14,15 @@ try{
  assert.notEqual(await page.locator('.app-main > .container-fluid').evaluate(e=>getComputedStyle(e).backgroundColor),dayBackground);
  assert.equal(await page.evaluate(()=>Chart.getChart('graficaCategoriasDashboard').options.scales.y.ticks.color),'#d5ddea');
  await modal.getByRole('button',{name:'Listo',exact:true}).click();
+  await page.locator('#headerUserDropdownBtn').click();
+  const userMenu=page.locator('#headerUserDropdownBtn + .dropdown-menu');
+  assert.equal(await userMenu.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(37, 44, 54)');
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const menuContrast=await userMenu.evaluate(async e=>(await axe.run(e,{runOnly:{type:'rule',values:['color-contrast']}})).violations);
+  assert.equal(menuContrast.length,0,JSON.stringify(menuContrast));
+  await page.getByRole('button',{name:/Apariencia Modo Día/}).hover();
+  await page.getByRole('button',{name:/Apariencia Modo Día/}).focus();
+  assert.equal(await page.getByRole('button',{name:/Apariencia Modo Día/}).evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(58, 69, 84)');
  const files=['index','miembros','perfil','reglas','reuniones','referidos','finanzas','cumplimiento','invitados','notificaciones','reportes','usuarios'];
  for(const file of files){await page.goto(base+'/frontend/'+file+'.html');await page.waitForLoadState('networkidle');assert.equal(await page.locator('html').getAttribute('data-netx-mode'),'dark',file);assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--netx-text').trim()),'#eef0f4',file);assert.equal(await page.evaluate(()=>Boolean(window.NetxLoadError)),false,file);}
  await page.reload();assert.equal(await page.locator('html').getAttribute('data-netx-mode'),'dark');

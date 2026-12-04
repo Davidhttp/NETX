@@ -36,6 +36,14 @@ html[data-netx-mode="dark"] .table tbody tr:hover { --bs-table-hover-bg:#303946;
 html[data-netx-mode="dark"] :is(.dropdown-menu,.list-group-item) { background:#252c36; color:#eef0f4; border-color:#495361; }
 html[data-netx-mode="dark"] .dropdown-item { color:#eef0f4; }
 html[data-netx-mode="dark"] .dropdown-item:hover { background:#3a4554; }
+html[data-netx-mode="dark"] .app-header .dropdown-menu {
+  background:#252c36 !important; color:#eef0f4;
+  border-color:#657185 !important; box-shadow:0 14px 34px #0006 !important;
+  --bs-dropdown-link-color:#eef0f4; --bs-dropdown-link-hover-color:#fff;
+  --bs-dropdown-link-hover-bg:#3a4554; --bs-dropdown-link-active-bg:#46556a;
+}
+html[data-netx-mode="dark"] .app-header .dropdown-item:is(:hover,:focus-visible) { background:#3a4554; color:#fff; }
+html[data-netx-mode="dark"] .app-header .dropdown-item.text-danger { color:#ffa5ae !important; }
 html[data-netx-mode="dark"] :is(.btn-light,.btn-outline-light,.btn-outline-primary,.btn-secondary,.board-navigation button) { color:#eef0f4; background:#303946; border-color:#657185; box-shadow:none; }
 html[data-netx-mode="dark"] :is(.btn-light,.btn-outline-light,.btn-outline-primary,.btn-secondary):hover { background:#424f60; color:#fff; }
 html[data-netx-mode="dark"] .btn:disabled { background:#303845 !important; color:#b8c2ce !important; border-color:#566274 !important; }
