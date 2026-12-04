@@ -1,1 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="assets/js/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · NETX Capítulo Morelia</title>
+  <meta name="description" content="Plataforma de Gobernanza y Networking Empresarial NETX - Capítulo Morelia.">
 
+  <!-- Bootstrap 5.3.3 & Bootstrap Icons -->
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/oceano.css">
+  <link rel="stylesheet" href="assets/css/cristal.css">
+  <script src="assets/js/auth.js"></script>
+
+  <!-- Chart.js -->
+  <script src="assets/vendor/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body>
+
+  <a class="visually-hidden-focusable skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Header Universal -->
+  <netx-header></netx-header>
+
+  <div class="app-shell">
+    <!-- Sidebar Consistente -->
+    <netx-sidebar active="panel"></netx-sidebar>
+
+    <!-- Área de Trabajo Principal (Main) -->
+    <main class="app-main" id="contenido" tabindex="-1">
+      <div class="container-fluid p-3 p-lg-4">
+
+        <!-- Banner Hero de Bienvenida Compacto -->
+        <div class="dashboard-welcome card p-4 mb-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge bg-primary rounded-pill px-3 py-1" id="heroRoleBadge">
+                  <i class="bi bi-shield-check me-1"></i> Administrador
+                </span>
+                <span class="text-muted small">•</span>
+                <span class="text-muted small fw-medium" id="heroCurrentDate">Martes, Noviembre 2026</span>
+              </div>
+              <h1 class="h3 fw-bold text-dark mb-1" id="heroGreetingTitle">Bienvenido, Diego Uriel Méndez Rodríguez</h1>
+              <p class="text-muted small mb-0">Resumen ejecutivo y dinamismo comercial del Capítulo Morelia.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="referidos.html" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Emitir Referido</span>
+              </a>
+              <a href="reuniones.html" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+                <i class="bi bi-calendar-event"></i>
+                <span>Próxima Sesión</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Métricas Ejecutivas Resumidas (KPIs) -->
+        <section class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="text-muted small fw-semibold d-block">Miembros Activos</span>
+                  <div class="fs-2 fw-bold text-dark mt-1" id="statMiembrosCount">—</div>
+                </div>
+                <div class="stat-icon" style="background: rgba(31, 78, 121, 0.12); color: var(--netx-primary);">
+                  <i class="bi bi-people-fill"></i>
+                </div>
+              </div>
+              <div class="small text-muted mt-2">
+                Un miembro activo por giro
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-xl-3">
+            <div class="card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="text-muted small fw-semibold d-block">Sesiones Realizadas</span>
+                  <div class="fs-2 fw-bold text-dark mt-1" id="statSesionesCount">—</div>
+                </div>
+                <div class="stat-icon" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+                  <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+              </div>
+              <div class="small text-muted mt-2">
+                <span class="text-primary fw-bold" id="statAsistencia">—</span> asistencia confirmada (última sesión)
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-xl-3">
+            <div class="card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="text-muted small fw-semibold d-block">Referidos Emitidos</span>
+                  <div class="fs-2 fw-bold text-dark mt-1" id="statReferidosCount">—</div>
+                </div>
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                  <i class="bi bi-arrow-left-right"></i>
+                </div>
+              </div>
+              <div class="small text-muted mt-2">
+                <span class="text-dark fw-bold" id="statSemana">—</span> desde el lunes de esta semana
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-xl-3">
+            <div class="card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="text-muted small fw-semibold d-block">Negocio Ganado</span>
+                  <div class="fs-2 fw-bold text-success mt-1" id="statGncTotal">—</div>
+                </div>
+                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+                  <i class="bi bi-currency-dollar"></i>
+                </div>
+              </div>
+              <div class="small text-muted mt-2">
+                <span class="text-success fw-bold">MXN</span> suma de ventas cerradas como Ganado<br><a id="verNegociosGanados" class="d-inline-block mt-2 fw-semibold" href="referidos.html?ver=ganados#negociosGanados">Ver desglose y registrar negocio ↗</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gráficas Ejecutivas -->
+        <section class="row g-4 mb-4">
+          <div class="col-12 col-lg-7">
+            <div class="card chart-frame p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h3 class="h5 fw-bold mb-1 text-dark">Distribución de Referidos por Categoría</h3>
+                  <span class="text-muted small">Cinco giros con más referidos recibidos · historial completo</span>
+                </div>
+                <span class="badge bg-light text-muted border">Capítulo Morelia</span>
+              </div>
+              <div style="height: 260px; position: relative;">
+                <canvas id="graficaCategoriasDashboard" role="img" aria-label="Referidos por giro del receptor"></canvas><p id="chartCategoriasEmpty" class="chart-empty d-none">Todavía no hay referidos registrados.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="card chart-frame p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h3 class="h5 fw-bold mb-1 text-dark">Asistencia de la Sesión</h3>
+                  <span class="text-muted small"><span id="chartSessionLabel">Sin reuniones registradas</span></span>
+                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle" id="chartSessionState">Sin sesión</span>
+              </div>
+              <div style="height: 260px; position: relative;">
+                <canvas id="graficaAsistenciaDashboard" role="img" aria-label="Asistencia de la última sesión"></canvas><p id="chartAsistenciaEmpty" class="chart-empty d-none">Todavía no hay una reunión registrada.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tabla Resumen de Oportunidades Comerciales -->
+        <section class="card p-4 mb-4">
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+            <div>
+              <h3 class="h5 fw-bold mb-1 text-dark">Oportunidades de Negocio en Curso</h3>
+              <span class="text-muted small">Intercambio comercial activo entre socios del Capítulo Morelia</span>
+            </div>
+            <a href="referidos.html" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2">
+              <i class="bi bi-kanban"></i> Ver Embudo Completo
+            </a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr class="small text-muted text-uppercase">
+                  <th scope="col">Folio</th>
+                  <th scope="col">Miembro Emisor</th>
+                  <th scope="col">Miembro Receptor</th>
+                  <th scope="col">Prospecto / Empresa</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="text-end">Registro</th>
+                </tr>
+              </thead>
+              <tbody id="tablaReferidosDashboard"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Pie de Página -->
+        <footer class="text-center text-muted small py-4 border-top">
+          <p class="mb-1"><strong>NETX</strong> · Sistema de Gestión de Capítulos de Networking Empresarial · <strong>Capítulo Morelia</strong></p>
+          <p class="mb-0 text-muted">Networking empresarial · Capítulo Morelia</p>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/vendor/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/components/header.js"></script>
+  <script src="assets/js/components/sidebar.js"></script>
+  <script src="assets/js/main.js"></script>
+
+  <!-- Lógica Específica del Dashboard -->
+  <script src="assets/js/dashboard.js"></script>
+  <script src="assets/js/portal.js"></script>
+  <script src="assets/js/cristal.js"></script>
+</body>
+</html>

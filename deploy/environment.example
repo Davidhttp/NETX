@@ -1,0 +1,23 @@
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://NOMBRE.alwaysdata.net
+# Dejar vacío si PHP recibe HTTPS directamente. Solo IPs exactas de proxies conocidos.
+TRUSTED_PROXIES=
+DB_HOST=mysql-NOMBRE.alwaysdata.net
+DB_PORT=3306
+DB_NAME=NOMBRE_netx
+DB_USER=NOMBRE_netx
+DB_PASS=
+DB_EXISTING_ONLY=true
+DB_CHARSET=utf8mb4
+SESSION_NAME=NETXSESSID
+SESSION_LIFETIME=28800
+# Gmail del proyecto: habilitar verificación en dos pasos y generar contraseña de aplicación.
+MAIL_TRANSPORT=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM=
+MAIL_FROM_NAME=NETX

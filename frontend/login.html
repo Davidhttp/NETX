@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="assets/js/theme.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar Sesión · NETX</title>
+  <meta name="description" content="Acceso a la plataforma de gestión de networking empresarial NETX.">
+
+  <!-- Bootstrap 5.3 & Icons -->
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/oceano.css">
+  <link rel="stylesheet" href="assets/css/cristal.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+</head>
+<body class="login-screen-bg p-2 p-md-4">
+
+  <div class="login-box shadow-lg">
+    <div class="row g-0">
+      
+      <!-- Panel Izquierdo: Formulario de Login  -->
+      <div class="col-12 col-md-6 p-4 p-lg-5 bg-white d-flex flex-column justify-content-center">
+        <div class="mb-4 text-center text-md-start">
+          <span class="badge bg-primary-subtle text-primary mb-2">Capítulo Morelia</span>
+          <h1 class="h3 fw-bold text-dark">Bienvenido a NETX</h1>
+          <p class="text-muted small">Ingresa tus credenciales para acceder a la plataforma según tu rol asignado.</p>
+        </div>
+
+        <!-- Alerta de Error de Inicio de Sesión -->
+        <div id="loginAlert" class="alert alert-danger py-2 d-none" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <span id="loginAlertMsg">Credenciales inválidas.</span>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <div class="mb-3">
+            <label for="emailInput" class="form-label fw-semibold small text-secondary">Email:</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" class="form-control border-start-0 ps-0" id="emailInput"
+                     placeholder="ejemplo@correo.com" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="passwordInput" class="form-label fw-semibold small text-secondary">Contraseña:</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+              <input type="password" class="form-control border-start-0 ps-0" id="passwordInput"
+                     placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="recordarSesion" checked>
+              <label class="form-check-label small text-muted" for="recordarSesion">Recordarme</label>
+            </div>
+            <a href="#" class="small text-decoration-none text-primary" onclick="alert('Contacta al Administrador del Capítulo para recuperar tu acceso.'); return false;">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm mb-3">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+          </button>
+
+          <div class="text-center mb-3">
+            <span class="small text-muted">¿No tienes cuenta?</span>
+            <a href="#" class="small text-primary text-decoration-none ms-1 fw-semibold" onclick="alert('El registro de nuevos miembros lo realiza exclusivamente la Directiva del Capítulo.'); return false;">Solicita membresía</a>
+          </div>
+
+          <!-- NETX_DEMO_START -->
+          <div id="demoAccess" class="border-top pt-3 mt-3">
+            <div class="small fw-semibold text-muted mb-2 text-center text-md-start">Acceso Rápido para Pruebas:</div>
+            <div class="d-flex flex-wrap gap-1 justify-content-center justify-content-md-start">
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="autoLogin('admin@netx.com')">
+                <i class="bi bi-shield-check me-1"></i> Admin
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-warning text-dark" onclick="autoLogin('coordinador@netx.com')">
+                <i class="bi bi-clock-history me-1"></i> Coord.
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-success" onclick="autoLogin('juan.perez@nexuscreativo.com')">
+                <i class="bi bi-person me-1"></i> Miembro
+              </button>
+            </div>
+          </div>
+          <!-- NETX_DEMO_END -->
+        </form>
+      </div>
+
+      <!-- Imagen ilustrativa: espacio genérico de reunión, no una sede real -->
+      <div class="col-12 col-md-6 login-brand-panel">
+        <img class="login-editorial" src="assets/img/espacio-reunion.png" alt="Espacio de reunión ilustrativo con luz natural y mesa de trabajo" width="1672" height="941" decoding="async">
+        <div class="login-brand-content">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="brand-mark" aria-hidden="true"><img src="assets/img/netx-symbol-cristal.svg" alt=""></span>
+            <span class="display-6 fw-bold text-white">NETX</span>
+          </div>
+          <h2 class="h5 text-white mb-3">Un espacio para conectar y hacer negocios.</h2>
+          <p class="text-white-50 small mb-0">Gestiona las oportunidades de tu red y mantén cerca a los socios de tu capítulo.</p>
+          <p class="text-white-50 small mt-4 mb-0">Capítulo Morelia · Networking empresarial</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/login.js"></script>
+  <script src="assets/js/cristal.js"></script>
+</body>
+</html>
