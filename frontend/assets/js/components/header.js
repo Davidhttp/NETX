@@ -14,15 +14,7 @@
   };
 
   // Aplicar tema guardado al cargar
-  const THEMES = [['#3a4452', 'Grafito y marfil'], ['#142a4d', 'Azul noche y marfil']];
-  const storedTheme = localStorage.getItem('netx_theme_cristal');
-  const savedTheme = THEMES.some(([color]) => color === storedTheme) ? storedTheme : '#3a4452';
-  const aplicarTokensTema = (color) => {
-    const root = document.documentElement;
-    root.style.setProperty('--netx-primary', color);
-    root.style.setProperty('--bs-primary-rgb', [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).join(', '));
-  };
-  aplicarTokensTema(savedTheme);
+  const THEMES = [['light', 'Día', 'sun'], ['dark', 'Oscuro', 'moon-stars']];
 
   class NetxHeader extends HTMLElement {
     connectedCallback() {
@@ -151,8 +143,8 @@
                           onclick="window.NetxComponents.abrirModalTema()">
                     <i class="bi bi-palette-fill text-primary fs-5"></i>
                     <div>
-                      <div class="fw-semibold text-dark" style="font-size: 0.88rem;">Personalizar Color de Tema</div>
-                      <small class="text-muted" style="font-size: 0.75rem;">Ajustar paleta institucional</small>
+                      <div class="fw-semibold text-dark" style="font-size: 0.88rem;">Apariencia</div>
+                      <small class="text-muted" style="font-size: 0.75rem;">Modo Día u Oscuro</small>
                     </div>
                   </button>
                 </li>
@@ -240,16 +232,16 @@
             <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.18);">
               <div class="modal-header border-0 pb-0 px-4 pt-4">
                 <h5 class="modal-title fw-bold" id="modalColorTemaHeaderLabel">
-                  <i class="bi bi-palette-fill text-primary me-2"></i> Personalizar Color del Tema
+                  <i class="bi bi-circle-half text-primary me-2"></i> Apariencia
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
               </div>
               <div class="modal-body p-4">
                 <p class="text-muted small mb-3">
-                  Elige el acento de esta propuesta. Los colores de alerta y de los estados se mantienen.
+                  Elige el modo de lectura. Tu elección se recuerda en esta PC; los colores de los estados se conservan.
                 </p>
                 <div class="d-grid gap-2">
-                  ${THEMES.map(([color, label]) => `<button type="button" class="btn btn-outline-light text-dark border d-flex align-items-center gap-3 p-3 text-start" onclick="window.NetxComponents.aplicarColorTema('${color}')"><span aria-hidden="true" style="width:24px;height:24px;border-radius:8px;background:${color}"></span><strong>${label}</strong></button>`).join('')}
+                  ${THEMES.map(([mode, label, icon]) => `<button type="button" data-netx-mode-choice="${mode}" aria-pressed="${window.NetxTheme?.get() === mode}" class="btn theme-choice d-flex align-items-center gap-3 p-3 text-start" onclick="window.NetxComponents.aplicarColorTema('${mode}')"><i class="bi bi-${icon}" aria-hidden="true"></i><strong>${label}</strong><i class="bi bi-check-circle-fill ms-auto theme-choice-check" aria-hidden="true"></i></button>`).join('')}
                 </div>
               </div>
               <div class="modal-footer border-0 pt-0 px-4 pb-4">
@@ -359,10 +351,5 @@
     bsModal.show();
   };
 
-  window.NetxComponents.aplicarColorTema = (hexColor) => {
-    if (!THEMES.some(([color]) => color === hexColor)) return;
-    localStorage.setItem('netx_theme_cristal', hexColor);
-    aplicarTokensTema(hexColor);
-    window.dispatchEvent(new CustomEvent('netx:theme-changed'));
-  };
+  window.NetxComponents.aplicarColorTema = mode => window.NetxTheme?.set(mode);
 })();

@@ -63,6 +63,7 @@ jobs:
       - run: node tests/planeacion.e2e.cjs
       - run: node tests/gestion.e2e.cjs
       - run: node tests/ponencias.e2e.cjs
+      - run: node tests/tema.e2e.cjs
       - run: node tests/correo.cjs
       - run: node tests/publicacion.cjs
       # El alojamiento gratuito elegido usa MariaDB. MySQL con binary log requiere
