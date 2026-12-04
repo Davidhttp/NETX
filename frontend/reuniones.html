@@ -329,6 +329,23 @@
     </div>
   </div>
 
+  <!-- MODAL: CONFIRMAR SUPLENTE DESDE LA TABLA DE DIRECTIVA -->
+  <div class="modal fade" id="modalSuplenteAdmin" tabindex="-1" aria-labelledby="tituloSuplenteAdmin" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header"><h2 class="h5 modal-title" id="tituloSuplenteAdmin">Confirmar asistencia con suplente</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <form id="formSuplenteAdmin">
+        <div class="modal-body">
+          <p class="small text-muted">Representará a: <strong id="suplenteAdminSocio"></strong></p>
+          <label for="suplenteAdminNombre" class="form-label">Nombre del suplente *</label>
+          <input id="suplenteAdminNombre" class="form-control" type="text" maxlength="200" required autocomplete="off">
+          <p class="small text-muted mt-2">Al guardar, la asistencia quedará confirmada como Suplente.</p>
+          <div id="suplenteAdminError" class="alert alert-danger d-none" role="alert"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar y confirmar suplente</button></div>
+      </form>
+    </div></div>
+  </div>
+
   <!-- MODAL: REGISTRAR INVITADO -->
   <div class="modal fade" id="modalAgregarInvitado" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -377,11 +394,30 @@
     let pitchInterval = null;
     let pitchSegundosRestantes = 120;
     let pitchEnEjecucion = false;
+    let suplenteAdminMiembroId = 0;
+    let suplenteAdminReunionId = 0;
 
     document.addEventListener('DOMContentLoaded', () => {
       cargarAsistenciaAdmin();
       cargarAgendaEInvitados();
       cargarSociosPitch();
+      document.getElementById('modalSuplenteAdmin').addEventListener('shown.bs.modal', () => document.getElementById('suplenteAdminNombre').focus());
+      document.getElementById('formSuplenteAdmin').addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = document.getElementById('suplenteAdminNombre');
+        const error = document.getElementById('suplenteAdminError');
+        const button = e.currentTarget.querySelector('button[type="submit"]');
+        error.classList.add('d-none');
+        if (!name.value.trim()) { error.textContent = 'Escribe el nombre del suplente.'; error.classList.remove('d-none'); name.focus(); return; }
+        button.disabled = true;
+        try {
+          await window.NetxStore.confirmarAsistenciaAdmin(suplenteAdminReunionId, suplenteAdminMiembroId, 'Confirmada', 'Suplente', name.value.trim());
+          bootstrap.Modal.getInstance(document.getElementById('modalSuplenteAdmin')).hide();
+          cargarAsistenciaAdmin();
+          window.NetxAlert('Asistencia con suplente confirmada.');
+        } catch (err) { error.textContent = err.message || 'No se pudo guardar el suplente. Intenta de nuevo.'; error.classList.remove('d-none'); }
+        finally { button.disabled = false; }
+      });
 
       // Botón marcar asistencia móvil
       document.getElementById('btnMarcarAsistenciaMovil').addEventListener('click', async () => {
@@ -490,6 +526,17 @@
     }
 
     async function validarAsistencia(miembroId, nuevoEstado, nuevoTipo) {
+      if (nuevoTipo === 'Suplente' && nuevoEstado === 'Confirmada') {
+        suplenteAdminMiembroId = miembroId;
+        suplenteAdminReunionId = reunionActualId;
+        const member = window.NetxStore.getMembers().find(m => m.id === miembroId);
+        const attendance = window.NetxStore.getAttendance(reunionActualId).find(a => a.miembroId === miembroId);
+        document.getElementById('suplenteAdminSocio').textContent = member?.nombre || 'Socio seleccionado';
+        document.getElementById('suplenteAdminNombre').value = attendance?.suplente || '';
+        document.getElementById('suplenteAdminError').classList.add('d-none');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuplenteAdmin')).show();
+        return;
+      }
       await window.NetxStore.confirmarAsistenciaAdmin(reunionActualId, miembroId, nuevoEstado, nuevoTipo);
       cargarAsistenciaAdmin();
       window.NetxAlert(`Asistencia actualizada a [${nuevoTipo} - ${nuevoEstado}].`);

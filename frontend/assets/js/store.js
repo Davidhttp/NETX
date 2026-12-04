@@ -53,7 +53,7 @@
     saveMeeting:data=>write('meetings.php',data.id?'PATCH':'POST',data),
     getAttendance:rid=>state.asistencias.filter(a=>a.reunionId===Number(rid)),
     marcarAsistenciaMiembro(reunionId,miembroId,tipo='Presente',suplente=null,extras={}) {return write('attendance.php','POST',{reunionId,tipo,suplente,...extras});},
-    confirmarAsistenciaAdmin(reunionId,miembroId,estado,tipo) {return write('attendance.php','PATCH',{reunionId,miembroId,estado,tipo});},
+    confirmarAsistenciaAdmin(reunionId,miembroId,estado,tipo,suplente=null) {return write('attendance.php','PATCH',{reunionId,miembroId,estado,tipo,...(suplente!==null?{suplente}:{})});},
     registrarPitch(reunionId,miembroId,tiempoSegundos) {return write('attendance.php','PATCH',{action:'pitch',reunionId,miembroId,tiempoSegundos});},
     agregarInvitadoReunion(id,invitado) {return write('meetings.php','PATCH',{id,action:'guest',invitado});},
     getReferrals:()=>state.referidos,
