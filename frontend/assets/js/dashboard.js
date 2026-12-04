@@ -5,7 +5,7 @@
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=value=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(value);
  function render() {
-  if(window.NetxLoadError) return;
+  if(window.NetxLoadError||['invitado','prospecto'].includes(window.NetxStore?.getCurrentUser()?.rolClave)) return;
   const store=window.NetxStore,stats=store.getStats(),user=store.getCurrentUser();
   text('heroGreetingTitle','Bienvenido, '+(user?.nombre||''));
   text('heroRoleBadge',user?.rol||'');
