@@ -28,6 +28,10 @@ La primera preparación genera `.env` únicamente en esa computadora y no sobres
 
 Los accesos `.cmd` usan el lanzador PHP directamente y no requieren habilitar la ejecución de archivos PowerShell. Las variantes `.ps1` siguen disponibles para un entorno que ya permita scripts, pero no son necesarias.
 
+## Datos de demostración (opcional)
+
+Para presentar el sistema con información de ejemplo (socios, reuniones, referidos, cuotas e incidencias) hay un cargador opcional, `backend\scripts\seed_demo.php`. Las cuentas, la contraseña y los pasos para cargarlo en una base aparte están en [USUARIOS_DEMO.md](USUARIOS_DEMO.md). No se ejecuta durante la instalación normal.
+
 ## Datos separados o los mismos datos
 
 Cada instalación local tiene su propia base: no se sincronizan automáticamente. Para llevar los mismos registros a otra PC hay que hacer un respaldo de MySQL e importarlo allí de forma privada. El ZIP y GitHub contienen código, no bases, contraseñas, respaldos ni sesiones. Si las dos PCs necesitan trabajar simultáneamente con los mismos datos, hay que configurar una instancia compartida por un canal privado; esta entrega no abre puertos de red ni instala un hosting público.
