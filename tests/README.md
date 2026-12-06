@@ -72,3 +72,7 @@ El 2 de diciembre de 2026 también pasaron `operacion.e2e.cjs` y `referidos.e2e.
 ## Teléfono funcional
 
 Con las mismas variables NETX_E2E_* y una base desechable: `node tests/celular.e2e.cjs`. Comprueba autenticación dentro del iframe, seis pantallas, navegación móvil, tres dimensiones reales del viewport, alta en MySQL desde el teléfono (201), persistencia, alerta de duplicados (409), enlace del encabezado y permisos de miembro. Crea un referido de prueba; no ejecutar contra la base de uso. Pasó con PHP/MySQL locales el 2 de diciembre de 2026. El marco comparte sesión con el escritorio del mismo navegador.
+
+## Historial de reuniones
+
+Con las mismas variables NETX_E2E_* y una base desechable: `node tests/historial-reuniones.e2e.cjs`. Comprueba que el historial de `reuniones.html` muestra solo reuniones pasadas (finalizadas o con fecha anterior a hoy, sin las futuras), de la más reciente a la más antigua; los totales de asistencia, pitch y ponencias para la directiva; el resultado propio para un miembro (sin totales del capítulo); los filtros por estado y fecha; y que "Ver detalle" carga la reunión en el selector. Crea reuniones, asistencias y una ponencia realizada en 2026; ejecutarla **después** de `ponencias.e2e.cjs`, porque esa prueba cuenta las ponencias realizadas del año. Pasó con PHP/MySQL locales el 6 de diciembre de 2026, junto con la secuencia completa del CI sobre una base limpia.

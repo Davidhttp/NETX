@@ -63,6 +63,8 @@ jobs:
       - run: node tests/planeacion.e2e.cjs
       - run: node tests/gestion.e2e.cjs
       - run: node tests/ponencias.e2e.cjs
+      # Después de ponencias: crea ponencias realizadas que alterarían su conteo anual.
+      - run: node tests/historial-reuniones.e2e.cjs
       - run: node tests/tema.e2e.cjs
       - run: node tests/correo.cjs
       - run: node tests/publicacion.cjs
