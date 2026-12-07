@@ -2,7 +2,7 @@ name: Integración PHP y bases de datos
 on:
   pull_request:
   push:
-    branches: [feature/netx-funcional-cristal]
+    branches: [main, feature/netx-funcional-cristal]
 permissions:
   contents: read
 concurrency:
@@ -58,6 +58,7 @@ jobs:
       - run: php -S 127.0.0.1:8000 -t public public/index.php > /tmp/netx-php.log 2>&1 &
       - run: node tests/operacion.e2e.cjs
       - run: node tests/referidos.e2e.cjs
+      - run: node tests/dashboard.e2e.cjs
       - run: node tests/celular.e2e.cjs
       - run: node tests/negocio-ganado.e2e.cjs
       - run: node tests/planeacion.e2e.cjs
