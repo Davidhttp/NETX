@@ -29,7 +29,7 @@
 
 | ID | Elemento / Historia de Usuario | Mód. | Pts | Requisito ERS | Responsable | Evidencia Técnica | Estado |
 |---|---|---|---|---|---|---|---|
-| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`, [#33](https://github.com/Davidhttp/NETX/issues/33)) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David / Diego | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado y Aceptado por PO (`CP-14` · `#33`)** |
+| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`, [#33](https://github.com/Davidhttp/NETX/issues/33)) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David / Diego | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado, Cerrado (`#33`) y Aceptado por PO (`CP-14`)** |
 | **QA-01** | Suite de pruebas integrales E2E (12 suites contra PHP 8.4 + MySQL 8.0 + Edge) | QA | — | Sec. 31 Reto | David / Brayan | 12/12 suites aprobadas el 06/12/2026; matriz actualizada en `tests/acceptance/matriz_pruebas_mvp.md`. | **Completado** |
 | **QA-02** | Integración continua (CI) en `main` con prueba `CP-14` | DevOps | — | DoD #2 | David / Alberto | `.github/workflows/integration.yml` actualizado para ejecutarse en `main` y correr `tests/dashboard.e2e.cjs`. | **Completado** |
 | **DOC-01** | Entregables documentales finales (Manual Técnico, Usuario, Arquitectura/ER, Despliegue, Uso de IA, `CONTRIBUTING.md`) | Docs | — | Sec. 34 Reto | David / Diego | `CONTRIBUTING.md`, `docs/ARQUITECTURA_Y_MODELO_DATOS.md`, `docs/MANUAL_TECNICO.md`, `docs/MANUAL_USUARIO.md`, `docs/GUIA_DESPLIEGUE.md`, `docs/INFORME_USO_IA.md`, bitácoras S2–S4. | **Completado** |
@@ -115,14 +115,14 @@
 
 | Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
 |---|---|---|---|
-| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Completé la revisión de los 28 issues cerrados (`#1`–`#29`) y el contraste contra la matriz `CP-01`–`CP-20`. | Creé el issue `#33` (`HU-28`) con comentario de aceptación del PO, actualicé `README.md` y homologué las 4 bitácoras Scrum (`bitacora_sprint_1.md` a `bitacora_sprint_4.md`) con todos los Dailies en la rama `docs/cierre-hu28-entrega`. | Solo resta aplicar el clic final en `Close issue` en `#33` y mergear el PR documental junto con el PR `#32`. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Completé la revisión de los 28 issues cerrados (`#1`–`#29`) y el contraste contra la matriz `CP-01`–`CP-20`. | Creé y cerré formalmente el issue `#33` (`HU-28`) con comentario de aceptación del PO (**29/29 issues cerrados, 0 abiertos**), actualicé `README.md` y homologué las 4 bitácoras Scrum (`bitacora_sprint_1.md` a `bitacora_sprint_4.md`) con todos los Dailies en la rama `docs/cierre-hu28-entrega`. | Sin bloqueos de backlog; solo resta mergear el PR documental y el PR `#32` hacia `main`. |
 | **David Heredia Tapia** *(Scrum Master)* | Validé el estado de `main` y la estructura final de `docs/README.md` y `tests/`. | Revisaré y aprobaré el PR de documentación `docs/cierre-hu28-entrega` → `main` y el PR `#32` tras sus ajustes menores. | En PR `#32` conviene corregir el filtro `github.repository` en `.github/workflows/integration.yml` (apunta a `ElFalsoLicenciado/NETX-IS` en vez de `Davidhttp/NETX`) y retirar `<!-- Hola mundo -->` en `frontend/login.html`. |
 | **Alberto Montoya Arriaga** *(Developer BD/BE)* | Dejé el PR `#32` con estado `clean` y checks aprobados en MySQL 8.0 / MariaDB 11.4. | Aplicaré los dos ajustes menores señalados en el PR `#32` y confirmaré el despliegue/respaldo final para la presentación. | Ninguno. |
 | **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Confirmé estabilidad de la vista celular (`celular.html`), modos Día/Oscuro y Dashboard `HU-28`. | Prepararé el entorno de demostración en vivo (PC + marco móvil) para la evaluación ante el docente el 11 de diciembre. | Ninguno. |
 
 - **Acuerdos y Remoción de Impedimentos (Scrum Master):**
   1. Mergear PR `#32` tras corregir la condición de repositorio en `.github/workflows/integration.yml` y eliminar el comentario de prueba en `frontend/login.html`.
-  2. Mergear el PR `docs/cierre-hu28-entrega` → `main` y verificar el estado cerrado del issue `#33` (`HU-28`) antes de la presentación del **11 de diciembre de 2026**.
+  2. Mergear el PR `docs/cierre-hu28-entrega` → `main` con los **29/29 issues cerrados (0 abiertos)** antes de la presentación del **11 de diciembre de 2026**.
 
 ### Evolución de Dailies del Sprint 4
 
@@ -131,7 +131,7 @@
 | **Daily #1** | Jue 03/12/2026 | Fusión PR `#31` y AlwaysData | `b8299d2` en `main`; `feature/deploy-alwaysdata` creada (`1c32118`–`1017ec5`). |
 | **Daily #2** | Dom 06/12/2026 | QA 12/12 suites y `CP-14` | `tests/dashboard.e2e.cjs` PASS; docs consolidadas en `main` (`3f4eac0`). |
 | **Daily #3** | Lun 07/12/2026 | PR `#32` e historial/seeder | `feature/historial-reuniones` sincronizada (`fd50a72`); CI verde en MySQL/MariaDB. |
-| **Daily #4** | Mar 08/12/2026 | Cierre `HU-28` (`#33`) y Dailies | `#33` creado con acta PO; 4 bitácoras + Dailies completos en `docs/cierre-hu28-entrega`. |
+| **Daily #4** | Mar 08/12/2026 | Cierre `HU-28` (`#33`) y Dailies | `#33` cerrado (**29/29 issues cerrados, 0 abiertos**); 4 bitácoras + Dailies completos en `docs/cierre-hu28-entrega`. |
 
 ---
 
@@ -164,7 +164,7 @@ Entorno verificado: **Windows 11**, **PHP 8.4.27** (`pdo_mysql`, `mbstring`, `op
 | Entregable Solicitado | Ubicación / Evidencia | Estado |
 |---|---|---|
 | ERS actualizado | `NETX_ERSL.pdf` / `NETX_ERS_FINAL.docx` (entregados) + trazabilidad en `docs/AUDITORIA_REQUISITOS.md` | **Disponible** |
-| Product Backlog e Historias de Usuario | `Planeacion_NETX_Corregida_12oct2026.pdf` + `tests/acceptance/matriz_pruebas_mvp.md` + GitHub Issues (`#1`–`#26`, `#28`–`#29` cerrados y `#33` de `HU-28` con aceptación PO registrada) | **Completo** |
+| Product Backlog e Historias de Usuario | `Planeacion_NETX_Corregida_12oct2026.pdf` + `tests/acceptance/matriz_pruebas_mvp.md` + GitHub Issues (**29/29 cerrados al 100%**: `#1`–`#26`, `#28`–`#29` y `#33` de `HU-28`) | **Completo** |
 | Arquitectura y diseño técnico | [`docs/ARQUITECTURA_Y_MODELO_DATOS.md`](../ARQUITECTURA_Y_MODELO_DATOS.md) | **Completo** |
 | Modelo de datos (ER y scripts DDL) | `database/NETX_DB.sql`, `database/migrations/002..005.sql` y [`docs/ARQUITECTURA_Y_MODELO_DATOS.md`](../ARQUITECTURA_Y_MODELO_DATOS.md) | **Completo** |
 | Prototipos / interfaces | 13 vistas responsivas + `frontend/celular.html` (Diseño Cristal Día/Oscuro) | **Completo** |
