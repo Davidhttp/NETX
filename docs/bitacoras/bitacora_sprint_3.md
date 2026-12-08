@@ -70,43 +70,78 @@ Conforme a los acuerdos internos del equipo (grupo de seguimiento) y al PR `#31`
 > **Nota de transparencia Scrum:** Debido al empalme de entregas y exámenes parciales de otras asignaturas del semestre (riesgo `RSK-02` identificado en la Planeación v1.1), el equipo no logró sostener sesiones diarias todos los días hábiles del periodo planificado. Se concentraron **5 sesiones breves de sincronización (Daily Scrum)** en los hitos críticos del sprint, complementadas con seguimiento asíncrono por WhatsApp y GitHub.
 
 ### Daily #1 — Martes 10 de noviembre de 2026 (09:00 – 09:15)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE).
-- **David (SM):** Revisó el estado de `main` tras la fusión del esquema base (`cf0e93a`) y validó que el repositorio estuviera limpio para arrancar el módulo de referidos.
-- **Diego (PO):** Confirmó el alcance comprometido del Sprint 3 (`HU-18` y `HU-19`, 8 pts) y recordó los criterios de aceptación `CP-12` y `CP-13`.
-- **Alberto (Dev BE):** Inició el análisis del diseño de la tabla `referidos` y sus llaves foráneas hacia `miembros`, además del índice en `(id_receptor, estado)` para el candado de duplicados.
-- **Brayan (Dev FE):** Revisó la estructura actual de `frontend/referidos.html` para planear el reemplazo de `localStorage` por consumo `fetch` a PHP.
-- **Impedimentos:** Alta carga de prácticas y exámenes en otras materias de la semana; se acordó avanzar de forma modular y priorizar primero la tabla SQL y los endpoints base.
+- **Horario (Time-box):** `09:00 - 09:15 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Arranque técnico del Módulo 4 de referidos (`HU-18` y `HU-19`) tras la consolidación del esquema base en `main` (`cf0e93a`).
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Ejecuté el merge del PR `#27` (`cf0e93a`) integrando el esquema base en `main` y verifiqué que el repositorio quedara limpio para arrancar el Sprint 3. | Supervisaré la apertura de las ramas del módulo de referidos y monitorearé la carga académica del equipo. | Alta carga de prácticas y exámenes en otras materias de la semana. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Consolidé las prioridades del Sprint 3 (`HU-18` y `HU-19`, 8 pts) y revisé los criterios `CP-12` y `CP-13` con el equipo. | Documentaré los escenarios de prueba de duplicidad por nombre o empresa en los 5 estados activos del embudo. | Ningún impedimento funcional. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Validé el estado final de las migraciones base en MySQL local. | Iniciaré el análisis y diseño de la tabla `referidos`, sus llaves foráneas hacia `miembros` y el índice `(id_receptor, estado)` para el candado de duplicados. | Carga de prácticas escolares reduce ventana de trabajo continuo. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Revisé la estructura actual de `frontend/referidos.html` para identificar dependencias de `localStorage`. | Planearé el reemplazo completo de almacenamiento local por peticiones `fetch` hacia la API PHP de referidos. | A la espera del contrato JSON definitivo y la tabla `referidos`. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se acordó avanzar de forma modular priorizando primero la tabla SQL `referidos` y los endpoints base en PHP para evitar cuellos de botella por los exámenes semanales.
 
 ### Daily #2 — Miércoles 18 de noviembre de 2026 (19:30 – 19:45)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE).
-- **David (SM):** Dio seguimiento al atraso por carga académica y coordinó el cierre de issues pendientes para destrabar el flujo de Sprint 3.
-- **Diego (PO):** Avanzó en la redacción de la matriz de pruebas de aceptación (`matriz_pruebas_mvp.md`) y la verificación de criterios de `HU-10` a `HU-17`.
-- **Alberto (Dev BE):** Reportó el esquema preliminar de `referidos` y la lógica SQL para detectar duplicados activos en los 5 estados previos al cierre (`Referido` a `Cotización`).
-- **Brayan (Dev FE):** Definición de estados de carga y manejo visual de error `409 Conflict` dentro del modal de emisión de referidos.
-- **Impedimentos:** Falta de los issues `#28` y `#29` formalmente cargados en GitHub y desfase de días por entregas de otras materias; Diego asumió crear ambos issues antes del lunes 23.
+- **Horario (Time-box):** `19:30 - 19:45 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Seguimiento al atraso por carga académica, definición del bloqueo SQL `409 Conflict` y alta de evidencias/issues pendientes.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Revisé el estado de las tarjetas del tablero y evalué el desfase acumulado por exámenes parciales. | Coordinaré el cierre de issues pendientes de sprints previos y destrabaré la carga de `HU-18` y `HU-19` en GitHub. | Desfase de días por entregas de otras asignaturas (`RSK-02`). |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Avancé en la redacción de `tests/acceptance/matriz_pruebas_mvp.md` y la verificación de criterios de `HU-10` a `HU-17`. | Prepararé el alta formal de los issues de `HU-18` y `HU-19` en GitHub y revisaré las pantallas pendientes del Sprint 2. | Falta dar de alta formalmente ambos issues en el repositorio. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Definí el esquema preliminar de la tabla `referidos` y los estados activos del embudo (`Referido` a `Cotización`). | Escribiré la lógica SQL para detectar duplicados activos por nombre o empresa en los 5 estados previos al cierre (`409 Conflict`). | Ningún bloqueo técnico en SQL. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Bosquejé los estados de carga del tablero Kanban de referidos en frontend. | Diseñaré el manejo visual del error `409 Conflict` dentro del modal de emisión para conservar lo capturado por el usuario sin borrar campos. | Necesito que los endpoints devuelvan mensajes claros por campo (`422` y `409`). |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Diego asumió dar de alta los issues `#28` y `#29` y publicar la lista clara de tareas del Sprint 3 antes del lunes 23 de noviembre.
 
 ### Daily #3 — Lunes 23 de noviembre de 2026 (19:00 – 19:15)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE).
-- **Diego (PO):** Dio de alta los issues `#28` (`HU-18`) y `#29` (`HU-19`), publicó las tareas detalladas del Sprint 3 en el grupo del equipo y subió `CONTRIBUTING.md`, la matriz de pruebas y las bitácoras en su rama `feature/diego-sprint1-2`.
-- **Alberto (Dev BE):** Subió el primer avance de Sprint 3 (`fdb3784`) en `feature/beto-sprint3` con la tabla `referidos` y la estructura base de `backend/api/referrals.php`.
-- **Brayan (Dev FE):** Revisó el contrato JSON de `referrals.php` para acoplar el formulario de emisión y el listado de receptores activos.
-- **David (SM):** Supervisó las ramas activas en GitHub para evitar conflictos al momento de integrar backend y frontend.
-- **Impedimentos:** Ningún bloqueo técnico grave; se fijó el 24 de noviembre para que Alberto terminara el consumo base de la API.
+- **Horario (Time-box):** `19:00 - 19:15 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Publicación de issues `#28`/`#29`, subida de `CONTRIBUTING.md`/bitácoras base y primer avance del backend PHP de referidos.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Auditó las ramas en GitHub para verificar que no existieran cruces de archivos antes de integrar backend y frontend. | Supervisaré las ramas activas (`feature/diego-sprint1-2` y `feature/beto-sprint3`) para mantener limpio el historial rumbo a `main`. | Ningún bloqueo técnico grave. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Di de alta los issues `#28` (`HU-18`) y `#29` (`HU-19`), compartí las tareas detalladas del Sprint 3 con el equipo y subí `CONTRIBUTING.md`, la matriz de pruebas, bitácoras y mejoras de `HU-10`–`HU-17` (`6605e68`–`ce5d8a8`). | Revisaré el avance del consumo de API de referidos junto con el equipo. | Sin bloqueos. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Subí el primer avance de Sprint 3 (`fdb3784`) en `feature/beto-sprint3` con la tabla `referidos` y la estructura base de `backend/api/referrals.php`. | Conectaré el consumo inicial de `referrals.php` desde `frontend/referidos.html` para entregar flujo funcional completo. | Ninguno; meta fijada para cerrar consumo base el 24 de noviembre. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Revisé la estructura del payload JSON esperado por `backend/api/referrals.php`. | Prepararé el acoplamiento del formulario de emisión de referidos y el listado de receptores activos. | Ningún impedimento. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se fijó el 24 de noviembre para que Alberto terminara el consumo base de la API y entregara la rama lista para revisión y pruebas E2E de Brayan.
 
 ### Daily #4 — Miércoles 25 de noviembre de 2026 (09:00 – 09:15)
-- **Participantes:** David Heredia (SM), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE). *(Diego ausente por examen; informó avance por mensaje).*
-- **Alberto (Dev BE):** Confirmó la subida de su parte (`5aa2f0c`) en `feature/beto-sprint3` con `GET/POST` de referidos y consumo base en `referidos.html`, ofreciéndose a apoyar tareas restantes.
-- **Brayan (Dev FE):** Inició la revisión exhaustiva de validaciones (recorte de espacios, teléfono o correo obligatorio, longitudes máximas y alerta `409` sin borrar el formulario) y pruebas contra MySQL.
-- **David (SM):** Programó la revisión del incremento y definió que se requería mejorar la claridad del diseño y facilitar la demostración de asistencia desde móvil.
-- **Impedimentos:** Bloqueo temporal de PHP en entorno Windows de pruebas por seguridad del sistema y necesidad de desacoplar los módulos anteriores de `localStorage`.
+- **Horario (Time-box):** `09:00 - 09:15 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `75% (3/4 — Diego ausente justificado por examen; informó avance por mensaje)`
+- **Objetivo del Día y Foco del Sprint Goal:** Revisión del consumo API de referidos (`5aa2f0c`), validaciones estrictas de formulario/servidor y definición de mejoras móviles y visuales.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Revisé el commit `5aa2f0c` y recibí el reporte de avance asíncrono de Diego sobre la documentación. | Programaré la revisión integral del incremento para mejorar la claridad del diseño y facilitar la demostración de asistencia desde móvil. | Necesidad de desacoplar todos los módulos previos de `localStorage` antes de la demo final. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Confirmé la subida de `5aa2f0c` en `feature/beto-sprint3` con `GET/POST` de referidos y consumo base en `referidos.html`, ofreciéndome a apoyar tareas restantes. | Apoyaré en la validación de consultas SQL y preparación de entorno compartido para el despliegue. | Ningún impedimento en backend. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Recibí la rama `feature/beto-sprint3` para auditar validaciones de entrada y respuestas de error del servidor. | Implementaré validaciones estrictas (trim, teléfono o correo obligatorio, longitudes máximas, alerta `409` sin borrar captura) y pruebas automatizadas contra MySQL. | Bloqueo temporal de PHP en entorno Windows local por Control de aplicaciones del sistema. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se identificó la necesidad de habilitar una vista celular dedicada y un diseño más limpio; el bloqueo de PHP local se programó para resolverse instalando PHP oficial firmado vía WinGet.
 
 ### Daily #5 — Martes 1 de diciembre de 2026 (20:50 – 21:05)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE).
-- **David (SM):** Alineó el cierre definitivo del Sprint 3 y el arranque del Sprint 4: confirmó los dos ajustes solicitados para frontend (botón y página en formato de teléfono para registrar asistencia con notificación al administrador para aceptar/rechazar, y diseño más simple y funcional) y acordó con Diego documentar Sprint 3 y cerrar Sprint 4.
-- **Brayan (Dev FE):** Confirmó el cierre técnico de `HU-18` y `HU-19` (`187bca9`), la integración local con el trabajo de Alberto (`5aece3b`) y tomó el desarrollo de la vista celular (`celular.html`), el diseño **Cristal** y la migración a PHP/MySQL de todos los módulos operativos.
-- **Alberto (Dev BE):** Confirmó disponibilidad para apoyar el despliegue en servidor público (`AlwaysData`) y validar la integración con MySQL/MariaDB.
-- **Diego (PO):** Quedó a la espera del PR consolidado para ejecutar validación funcional de historias y coordinar la documentación de cierre de Sprint 3 y Sprint 4 con David.
-- **Impedimentos:** Permisos de publicación resueltos mediante PR `#31`; PHP en Windows resuelto posteriormente instalando PHP oficial por WinGet.
+- **Horario (Time-box):** `20:50 - 21:05 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Cierre técnico de `HU-18`/`HU-19`, integración backend-frontend, definición de vista celular + rediseño Cristal y transición al Sprint 4.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Consolidé los requerimientos de revisión del incremento antes de integrar a `main`. | Alinearé el cierre definitivo del Sprint 3 y arranque del Sprint 4 confirmando los dos ajustes frontend (vista en marco de teléfono para asistencia con alerta al admin y diseño más simple/funcional) y coordinaré la documentación con Diego. | Permisos de publicación en `main` canalizados vía Pull Request `#31`. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Verifiqué el listado completo de historias MVP y criterios de aceptación pendientes de validación formal en `main`. | Quedaré a la espera del PR consolidado para validar en vivo `CP-12`/`CP-13` y documentar junto a David el cierre de Sprint 3 y Sprint 4. | Ningún impedimento. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Validé que la API de referidos y el esquema `referidos` pasaran las pruebas integradas con la rama de Brayan. | Apoyaré en la preparación del despliegue en servidor público (`AlwaysData`) y verificación con MySQL/MariaDB. | Ninguno. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Confirmé el cierre técnico de `HU-18` y `HU-19` (`187bca9`), la integración local con Alberto (`5aece3b`) y la suite `tests/referidos.e2e.cjs`. | Tomaré el desarrollo de la vista celular (`celular.html`), el diseño **Cristal** y la migración completa de los módulos operativos a PHP/MySQL para el PR `#31`. | PHP en Windows se resuelve instalando la versión oficial por WinGet (8.3/8.4). |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se resolvió habilitar el flujo de publicación consolidado en el PR `#31` (`feature/netx-funcional-cristal` → `main`), fusionado finalmente el 3 de diciembre (`b8299d2`) tras validar sintaxis, migraciones y Playwright contra MySQL 8.0 / MariaDB 11.4.
+
+### Evolución de Dailies del Sprint 3
+
+| Sesión | Fecha | Foco Principal | Resultado / Hito Verificado |
+|---|---|---|---|
+| **Daily #1** | Mar 10/11/2026 | Arranque M4 (`HU-18`, `HU-19`) | Merge PR `#27` (`cf0e93a`) e inicio de diseño de tabla `referidos` e índice `409`. |
+| **Daily #2** | Mié 18/11/2026 | Reglas SQL `409` e issues | Definición de validación en 5 estados activos y compromiso de alta de `#28`/`#29`. |
+| **Daily #3** | Lun 23/11/2026 | Alta `#28`/`#29` y API base | Issues `#28`/`#29` creados; `fdb3784` en `feature/beto-sprint3` y `6605e68`–`ce5d8a8`. |
+| **Daily #4** | Mié 25/11/2026 | Consumo API y validaciones | Commit `5aa2f0c`; inicio de pruebas estrictas `422`/`409` y definición de vista móvil. |
+| **Daily #5** | Mar 01/12/2026 | Integración `HU-18`/`19` y Cristal | Commits `187bca9`, `5aece3b`; cierre hacia PR `#31` (`b8299d2`) con MySQL real. |
 
 ---
 

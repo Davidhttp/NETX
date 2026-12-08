@@ -39,4 +39,4 @@ Consulta los pasos detallados y resolución de problemas en [Guía de Instalaci�
 - **Informe de Uso de IA:** [docs/INFORME_USO_IA.md](docs/INFORME_USO_IA.md)
 - **Estándar de Contribución Git:** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Matriz de Pruebas y Suites E2E:** [tests/acceptance/matriz_pruebas_mvp.md](tests/acceptance/matriz_pruebas_mvp.md) · [tests/README.md](tests/README.md)
-- **Bitácoras Scrum:** [Sprint 2](docs/bitacoras/bitacora_sprint_2.md) · [Sprint 3](docs/bitacoras/bitacora_sprint_3.md) · [Sprint 4 (Release Final)](docs/bitacoras/bitacora_sprint_4.md)
+- **Bitácoras Scrum y Daily Scrums:** [Sprint 1](docs/bitacoras/bitacora_sprint_1.md) · [Sprint 2](docs/bitacoras/bitacora_sprint_2.md) · [Sprint 3](docs/bitacoras/bitacora_sprint_3.md) · [Sprint 4 (Release Final)](docs/bitacoras/bitacora_sprint_4.md)

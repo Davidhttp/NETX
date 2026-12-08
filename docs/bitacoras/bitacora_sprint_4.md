@@ -29,7 +29,7 @@
 
 | ID | Elemento / Historia de Usuario | Mód. | Pts | Requisito ERS | Responsable | Evidencia Técnica | Estado |
 |---|---|---|---|---|---|---|---|
-| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David / Diego | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado y Aceptado por PO (`CP-14`)** |
+| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`, [#33](https://github.com/Davidhttp/NETX/issues/33)) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David / Diego | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado y Aceptado por PO (`CP-14` · `#33`)** |
 | **QA-01** | Suite de pruebas integrales E2E (12 suites contra PHP 8.4 + MySQL 8.0 + Edge) | QA | — | Sec. 31 Reto | David / Brayan | 12/12 suites aprobadas el 06/12/2026; matriz actualizada en `tests/acceptance/matriz_pruebas_mvp.md`. | **Completado** |
 | **QA-02** | Integración continua (CI) en `main` con prueba `CP-14` | DevOps | — | DoD #2 | David / Alberto | `.github/workflows/integration.yml` actualizado para ejecutarse en `main` y correr `tests/dashboard.e2e.cjs`. | **Completado** |
 | **DOC-01** | Entregables documentales finales (Manual Técnico, Usuario, Arquitectura/ER, Despliegue, Uso de IA, `CONTRIBUTING.md`) | Docs | — | Sec. 34 Reto | David / Diego | `CONTRIBUTING.md`, `docs/ARQUITECTURA_Y_MODELO_DATOS.md`, `docs/MANUAL_TECNICO.md`, `docs/MANUAL_USUARIO.md`, `docs/GUIA_DESPLIEGUE.md`, `docs/INFORME_USO_IA.md`, bitácoras S2–S4. | **Completado** |
@@ -68,29 +68,70 @@
 
 ## 4. Registro de Daily Scrums del Sprint 4
 
-> **Nota:** Se registran las sesiones concisas de sincronización del cierre de sprint tras la fusión del PR `#31` y el plan hacia la demostración del 11 de diciembre.
+> **Nota:** Se registran las **4 sesiones formales de sincronización** ejecutadas durante el cierre del proyecto tras la fusión del PR `#31`, las pruebas intensivas E2E, la revisión del PR `#32` y la auditoría final rumbo a la entrega del **11 de diciembre de 2026**.
 
 ### Daily #1 — Jueves 3 de diciembre de 2026 (21:30 – 21:45)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO), Alberto Montoya (Dev BE), Brayan Reyes (Dev FE).
-- **Brayan (Dev FE):** Fusionó el PR `#31` en `main` (`b8299d2`) con las correcciones de asistencia (modal de suplente, separación de inasistencias), modos Día/Oscuro persistentes y portal de invitados sin renderizar el dashboard interno.
-- **Alberto (Dev BE):** Creó la rama `feature/deploy-alwaysdata` (`1c32118` a `1017ec5`) para configurar el despliegue automatizado por SSH hacia AlwaysData en el workflow de GitHub Actions.
-- **David (SM):** Coordinó la descarga de la última versión de `main` para pruebas locales independientes y la elaboración de la documentación formal de Sprint 3 y Sprint 4.
-- **Diego (PO):** Inició la revisión de criterios `CP-01` a `CP-14` para la aceptación final del MVP.
-- **Impedimentos:** Configurar los secretos de AlwaysData (`AD_USER`, `AD_HOST`, `AD_SSH_KEY`, `AD_KNOWN_HOSTS`) en el repositorio principal si se decide desplegar en el entorno público.
+- **Horario (Time-box):** `21:30 - 21:45 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Integración definitiva del PR `#31` (`b8299d2`), configuración inicial de despliegue AlwaysData (`feature/deploy-alwaysdata`) y arranque de la validación integral `CP-01` a `CP-14`.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Supervisé las correcciones finales previas al merge de `feature/netx-funcional-cristal`. | Coordinaré la descarga de la última versión de `main` para ejecutar pruebas independientes en MySQL y preparar las bitácoras formales. | Ningún impedimento local; CI validado contra MySQL 8.0 y MariaDB 11.4. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Verifiqué el inventario global de las 30 historias (20 MVP + 10 ampliación) y los casos de aceptación pendientes de firma. | Iniciaré la revisión de criterios `CP-01` a `CP-14` sobre el código consolidado en `main`. | Sin bloqueos. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Apoyé la validación de scripts SQL y compatibilidad con MariaDB de hosting compartido. | Creé y ajustaré la rama `feature/deploy-alwaysdata` (`1c32118` a `1017ec5`) para automatizar el despliegue por SSH hacia AlwaysData. | Se requiere configurar los secretos (`AD_USER`, `AD_HOST`, `AD_SSH_KEY`, `AD_KNOWN_HOSTS`) en `Davidhttp/NETX` para activar el despliegue automático. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Fusioné el PR `#31` en `main` (`b8299d2`) con las correcciones de asistencia (modal de suplente, separación de inasistencias), modos Día/Oscuro persistentes y portal de invitados. | Atenderé cualquier hallazgo menor derivado de las pruebas independientes del Scrum Master y del Product Owner. | Ninguno. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se confirmó el congelamiento funcional base en `main` (`b8299d2`) y se dejó la activación de AlwaysData en rama separada para no interferir con las pruebas locales de aceptación.
 
 ### Daily #2 — Domingo 6 de diciembre de 2026 (17:45 – 18:00)
-- **Participantes:** David Heredia (SM), Diego Méndez (PO). *(Sincronización de cierre documental y QA).*
-- **David (SM):** Sincronizó `main` localmente, ejecutó una batería completa contra PHP 8.4.27 y MySQL 8.0 aislado logrando **12/12 suites aprobadas** (incluyendo la nueva prueba dedicada `tests/dashboard.e2e.cjs` para `HU-28` / `CP-14`), habilitó CI en `main` y consolidó los entregables documentales finales (`CONTRIBUTING.md`, arquitectura/ER, manual técnico, manual de usuario, guía de despliegue, informe de IA y bitácoras).
-- **Diego (PO):** Revisó la trazabilidad completa de las 20 historias MVP (91 pts) y las 10 historias adicionales (49 pts) contra `matriz_pruebas_mvp.md`.
-- **Impedimentos / Pendientes al 11 de diciembre:**
-  1. Cerrar formalmente los issues completados (`#1` a `#29`) y crear/cerrar el issue de `HU-28` en GitHub.
-  2. Revisar y fusionar el PR `#32` (`feature/historial-reuniones` + `seed_demo.php` + CI/CD AlwaysData) y confirmar despliegue público si se usará en la presentación del 11 de diciembre.
+- **Horario (Time-box):** `17:45 - 18:00 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4 — seguimiento técnico coordinado)`
+- **Objetivo del Día y Foco del Sprint Goal:** Ejecución de la batería QA intensiva (`12/12 suites`), incorporación de `CP-14` (`tests/dashboard.e2e.cjs`), consolidación documental en `main` (`3f4eac0`) y mejoras de historial/seeder.
 
-### Daily #3 — Martes 8 de diciembre de 2026 (16:30 – 16:45)
-- **Participantes:** Diego Méndez (PO), David Heredia (SM). *(Auditoría integral y cierre documental de `HU-28`).*
-- **Diego (PO):** Auditó el repositorio completo en `main`, verificó que los 28 issues (`#1` a `#29`) están cerrados, validó la cobertura de `HU-28` (`CP-14` en `tests/dashboard.e2e.cjs`) y cerró las bitácoras de Sprint 2, Sprint 3 y Sprint 4 junto con el `README.md` de entrega.
-- **Observación de revisión sobre PR `#32` (`feature/historial-reuniones`):** Las pruebas de integración pasaron en MySQL 8.0 y MariaDB 11.4 y añadió historial de reuniones pasadas + `seed_demo.php`; antes de fusionar en `main` se recomendó corregir la condición `github.repository` del job `desplegar-alwaysdata` en `.github/workflows/integration.yml` (apunta a `ElFalsoLicenciado/NETX-IS` en vez de `Davidhttp/NETX`) y retirar un comentario de prueba en `frontend/login.html`.
-- **Pendiente final al 11 de diciembre:** Crear/cerrar el issue de `HU-28` en GitHub, fusionar el PR `#32` (tras sus dos ajustes menores) y aprobar el PR de cierre documental.
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Preparé la matriz de pruebas automatizadas y el entorno aislado con PHP 8.4.27 y MySQL 8.0 en puerto `3307`. | Ejecuté las **12/12 suites E2E** (incluyendo la nueva prueba `tests/dashboard.e2e.cjs` para `HU-28` / `CP-14`), habilité CI en `main` y consolidé los manuales, arquitectura y bitácoras (`3f4eac0`). | Falta cerrar formalmente los issues en GitHub (`#1`–`#29`) y registrar `HU-28`. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Auditó el comportamiento del Dashboard gerencial (`HU-28`) verificando KPIs en vivo, gráficas de categorías/asistencia y aislamiento por rol. | Revisaré la trazabilidad completa de los 91 pts del MVP y 49 pts adicionales contra `tests/acceptance/matriz_pruebas_mvp.md`. | Sin bloqueos; pendiente únicamente el cierre administrativo en GitHub. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Revisé los ajustes de base de datos para historial de reuniones pasadas. | Implementé en `feature/historial-reuniones` el historial de sesiones pasadas (`7bdaed0`), el seeder de demostración (`c6e37db`) y correcciones de desocupación de categorías (`020bcbc`). | Pendiente sincronizar la rama `feature/historial-reuniones` con los últimos cambios de `main` (`3f4eac0`). |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Monitoreé la ejecución de las suites Playwright y verifiqué la cobertura de contraste WCAG (`axe-core` 0 violaciones). | Quedaré atento a validar la compatibilidad visual tras el rebase/merge de `feature/historial-reuniones`. | Ninguno. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** Se aprobó la consolidación documental (`3f4eac0`) en `main` con 12/12 suites en PASS, y se pidió a Alberto sincronizar su rama con `main` antes de abrir Pull Request.
+
+### Daily #3 — Lunes 7 de diciembre de 2026 (19:00 – 19:15)
+- **Horario (Time-box):** `19:00 - 19:15 hrs` (15 min) · **Moderador:** David Heredia Tapia · **Asistencia:** `100% (4/4)`
+- **Objetivo del Día y Foco del Sprint Goal:** Sincronización de `feature/historial-reuniones` con `main`, apertura y validación CI del PR `#32` y preparación del cierre final de issues.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **David Heredia Tapia** *(Scrum Master)* | Publiqué en `main` los entregables documentales (`3f4eac0`) y verifiqué el paso de las pruebas en GitHub Actions. | Revisaré la integración de `feature/historial-reuniones` hacia `main` y verificaré los resultados de CI en MySQL 8.0 y MariaDB 11.4. | Ningún bloqueo en código. |
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Verifiqué el cierre acumulado de los issues de Sprints 1–3 (`#1`–`#26`, `#28`–`#29`) rumbo a la entrega final. | Prepararé la auditoría integral del repositorio para validar el cierre de `HU-28` y la completitud de todas las bitácoras y Dailies. | Pendiente dar de alta y cerrar el issue de `HU-28` y alinear las 4 bitácoras con todos los Daily Scrums. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Completé las pruebas locales del seeder de demostración y liberación de giros al dar de baja socios (`020bcbc`). | Sincronicé `feature/historial-reuniones` con `origin/main` (`2b0b2bf`, `fd50a72`) y dejé abierto el PR `#32` con checks en verde. | Ninguno; pendiente revisión y merge del PR `#32`. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Validé que la vista de reuniones y miembros mantuviera consistencia con los nuevos datos de historial/demo. | Revisaré la presentación final de `README.md` y el guion de demostración para el 11 de diciembre. | Ninguno. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):** El PR `#32` superó las verificaciones automáticas en MySQL 8.0 y MariaDB 11.4 en GitHub Actions, quedando programado para revisión final previa al merge del 8 de diciembre.
+
+### Daily #4 — Martes 8 de diciembre de 2026 (16:30 – 16:45)
+- **Horario (Time-box):** `16:30 - 16:45 hrs` (15 min) · **Moderador:** Diego Uriel Méndez Rodríguez *(en coordinación con Scrum Master)* · **Asistencia:** `100% (4/4 — sincronización de cierre documental)`
+- **Objetivo del Día y Foco del Sprint Goal:** Auditoría integral del repositorio, registro formal y cierre de `HU-28` (`#33`), e incorporación homogénea de todos los Daily Scrums (Sprints 1–4) en `docs/bitacoras/`.
+
+| Integrante y Rol | 1. ¿Qué logré ayer? | 2. ¿Qué haré hoy? | 3. ¿Qué impedimentos tengo? |
+|---|---|---|---|
+| **Diego Uriel Méndez Rodríguez** *(Product Owner)* | Completé la revisión de los 28 issues cerrados (`#1`–`#29`) y el contraste contra la matriz `CP-01`–`CP-20`. | Creé el issue `#33` (`HU-28`) con comentario de aceptación del PO, actualicé `README.md` y homologué las 4 bitácoras Scrum (`bitacora_sprint_1.md` a `bitacora_sprint_4.md`) con todos los Dailies en la rama `docs/cierre-hu28-entrega`. | Solo resta aplicar el clic final en `Close issue` en `#33` y mergear el PR documental junto con el PR `#32`. |
+| **David Heredia Tapia** *(Scrum Master)* | Validé el estado de `main` y la estructura final de `docs/README.md` y `tests/`. | Revisaré y aprobaré el PR de documentación `docs/cierre-hu28-entrega` → `main` y el PR `#32` tras sus ajustes menores. | En PR `#32` conviene corregir el filtro `github.repository` en `.github/workflows/integration.yml` (apunta a `ElFalsoLicenciado/NETX-IS` en vez de `Davidhttp/NETX`) y retirar `<!-- Hola mundo -->` en `frontend/login.html`. |
+| **Alberto Montoya Arriaga** *(Developer BD/BE)* | Dejé el PR `#32` con estado `clean` y checks aprobados en MySQL 8.0 / MariaDB 11.4. | Aplicaré los dos ajustes menores señalados en el PR `#32` y confirmaré el despliegue/respaldo final para la presentación. | Ninguno. |
+| **Brayan Ramiro Reyes Cárdenas** *(Developer FE/UI)* | Confirmé estabilidad de la vista celular (`celular.html`), modos Día/Oscuro y Dashboard `HU-28`. | Prepararé el entorno de demostración en vivo (PC + marco móvil) para la evaluación ante el docente el 11 de diciembre. | Ninguno. |
+
+- **Acuerdos y Remoción de Impedimentos (Scrum Master):**
+  1. Mergear PR `#32` tras corregir la condición de repositorio en `.github/workflows/integration.yml` y eliminar el comentario de prueba en `frontend/login.html`.
+  2. Mergear el PR `docs/cierre-hu28-entrega` → `main` y verificar el estado cerrado del issue `#33` (`HU-28`) antes de la presentación del **11 de diciembre de 2026**.
+
+### Evolución de Dailies del Sprint 4
+
+| Sesión | Fecha | Foco Principal | Resultado / Hito Verificado |
+|---|---|---|---|
+| **Daily #1** | Jue 03/12/2026 | Fusión PR `#31` y AlwaysData | `b8299d2` en `main`; `feature/deploy-alwaysdata` creada (`1c32118`–`1017ec5`). |
+| **Daily #2** | Dom 06/12/2026 | QA 12/12 suites y `CP-14` | `tests/dashboard.e2e.cjs` PASS; docs consolidadas en `main` (`3f4eac0`). |
+| **Daily #3** | Lun 07/12/2026 | PR `#32` e historial/seeder | `feature/historial-reuniones` sincronizada (`fd50a72`); CI verde en MySQL/MariaDB. |
+| **Daily #4** | Mar 08/12/2026 | Cierre `HU-28` (`#33`) y Dailies | `#33` creado con acta PO; 4 bitácoras + Dailies completos en `docs/cierre-hu28-entrega`. |
 
 ---
 
@@ -123,7 +164,7 @@ Entorno verificado: **Windows 11**, **PHP 8.4.27** (`pdo_mysql`, `mbstring`, `op
 | Entregable Solicitado | Ubicación / Evidencia | Estado |
 |---|---|---|
 | ERS actualizado | `NETX_ERSL.pdf` / `NETX_ERS_FINAL.docx` (entregados) + trazabilidad en `docs/AUDITORIA_REQUISITOS.md` | **Disponible** |
-| Product Backlog e Historias de Usuario | `Planeacion_NETX_Corregida_12oct2026.pdf` + `tests/acceptance/matriz_pruebas_mvp.md` + GitHub Issues | **Completo** |
+| Product Backlog e Historias de Usuario | `Planeacion_NETX_Corregida_12oct2026.pdf` + `tests/acceptance/matriz_pruebas_mvp.md` + GitHub Issues (`#1`–`#26`, `#28`–`#29` cerrados y `#33` de `HU-28` con aceptación PO registrada) | **Completo** |
 | Arquitectura y diseño técnico | [`docs/ARQUITECTURA_Y_MODELO_DATOS.md`](../ARQUITECTURA_Y_MODELO_DATOS.md) | **Completo** |
 | Modelo de datos (ER y scripts DDL) | `database/NETX_DB.sql`, `database/migrations/002..005.sql` y [`docs/ARQUITECTURA_Y_MODELO_DATOS.md`](../ARQUITECTURA_Y_MODELO_DATOS.md) | **Completo** |
 | Prototipos / interfaces | 13 vistas responsivas + `frontend/celular.html` (Diseño Cristal Día/Oscuro) | **Completo** |

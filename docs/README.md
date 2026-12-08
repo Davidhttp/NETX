@@ -20,7 +20,8 @@
 - [**Propuesta Visual Cristal**](PROPUESTA_CRISTAL.md) — Lineamientos visuales de la identidad Cristal.
 
 ## 3. Seguimiento Scrum (Bitácoras)
-- [**Bitácora del Sprint 2**](bitacoras/bitacora_sprint_2.md) — M2 Origen (`HU-10`) y M3 Reuniones (`HU-11` a `HU-17`).
-- [**Bitácora del Sprint 3 (Formal Scrum + Dailies)**](bitacoras/bitacora_sprint_3.md) — M4 Referidos (`HU-18`, `HU-19`), vista celular, Cristal Día/Oscuro e integración PR `#31`.
-- [**Bitácora del Sprint 4 (Release Final MVP)**](bitacoras/bitacora_sprint_4.md) — M6 Dashboard (`HU-28` / `CP-14`), QA intensivo 12/12 suites, documentación final y checklist de despliegue.
+- [**Bitácora del Sprint 1 (Daily Scrum Log Oficial)**](bitacoras/bitacora_sprint_1.md) — M1 Acceso y Reglas (`HU-01` a `HU-05`), M2 Membresía (`HU-06` a `HU-09`) y 9 Daily Scrums.
+- [**Bitácora del Sprint 2 (Seguimiento + Dailies)**](bitacoras/bitacora_sprint_2.md) — M2 Origen (`HU-10`), M3 Reuniones (`HU-11` a `HU-17`) y 5 Daily Scrums.
+- [**Bitácora del Sprint 3 (Formal Scrum + Dailies)**](bitacoras/bitacora_sprint_3.md) — M4 Referidos (`HU-18`, `HU-19`), vista celular, Cristal Día/Oscuro, 5 Daily Scrums e integración PR `#31`.
+- [**Bitácora del Sprint 4 (Release Final MVP + Dailies)**](bitacoras/bitacora_sprint_4.md) — M6 Dashboard (`HU-28` / `CP-14` / `#33`), QA intensivo 12/12 suites, 4 Daily Scrums, documentación final y checklist de despliegue.
 - [**Bitácora Técnica Detallada Sprint 3**](BITACORA_SPRINT3.md) y [**Estado Técnico Sprint 3**](SPRINT3_ESTADO.md) — Registro técnico cronológico de intervenciones del 1–2 de diciembre.
