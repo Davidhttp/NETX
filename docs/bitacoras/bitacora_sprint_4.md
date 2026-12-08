@@ -5,7 +5,7 @@
 
 **Proyecto:** NETX — Plataforma de Gestión de Networking Empresarial  
 **Periodo del Sprint 4:** 23 de noviembre al 11 de diciembre de 2026 (Semanas 9–10)  
-**Fecha de Verificación QA y Consolidación:** 6 de diciembre de 2026  
+**Fecha de Verificación QA y Consolidación:** 8 de diciembre de 2026  
 **Fecha Compromiso de Entrega Final:** 11 de diciembre de 2026  
 **Docente Titular:** Dr. Claudio Ernesto Florián Arenas  
 
@@ -29,7 +29,7 @@
 
 | ID | Elemento / Historia de Usuario | Mód. | Pts | Requisito ERS | Responsable | Evidencia Técnica | Estado |
 |---|---|---|---|---|---|---|---|
-| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado y Probado (`CP-14`)** |
+| **HU-28** | Dashboard consolidado con métricas clave y gráficas (`RF-12`) | M6 | 8 | `RF-12` (`CP-14`) | Brayan / Alberto / David / Diego | `frontend/index.html`, `frontend/assets/js/dashboard.js`, `backend/api/state.php` y prueba dedicada `tests/dashboard.e2e.cjs`. | **Completado y Aceptado por PO (`CP-14`)** |
 | **QA-01** | Suite de pruebas integrales E2E (12 suites contra PHP 8.4 + MySQL 8.0 + Edge) | QA | — | Sec. 31 Reto | David / Brayan | 12/12 suites aprobadas el 06/12/2026; matriz actualizada en `tests/acceptance/matriz_pruebas_mvp.md`. | **Completado** |
 | **QA-02** | Integración continua (CI) en `main` con prueba `CP-14` | DevOps | — | DoD #2 | David / Alberto | `.github/workflows/integration.yml` actualizado para ejecutarse en `main` y correr `tests/dashboard.e2e.cjs`. | **Completado** |
 | **DOC-01** | Entregables documentales finales (Manual Técnico, Usuario, Arquitectura/ER, Despliegue, Uso de IA, `CONTRIBUTING.md`) | Docs | — | Sec. 34 Reto | David / Diego | `CONTRIBUTING.md`, `docs/ARQUITECTURA_Y_MODELO_DATOS.md`, `docs/MANUAL_TECNICO.md`, `docs/MANUAL_USUARIO.md`, `docs/GUIA_DESPLIEGUE.md`, `docs/INFORME_USO_IA.md`, bitácoras S2–S4. | **Completado** |
@@ -83,9 +83,14 @@
 - **David (SM):** Sincronizó `main` localmente, ejecutó una batería completa contra PHP 8.4.27 y MySQL 8.0 aislado logrando **12/12 suites aprobadas** (incluyendo la nueva prueba dedicada `tests/dashboard.e2e.cjs` para `HU-28` / `CP-14`), habilitó CI en `main` y consolidó los entregables documentales finales (`CONTRIBUTING.md`, arquitectura/ER, manual técnico, manual de usuario, guía de despliegue, informe de IA y bitácoras).
 - **Diego (PO):** Revisó la trazabilidad completa de las 20 historias MVP (91 pts) y las 10 historias adicionales (49 pts) contra `matriz_pruebas_mvp.md`.
 - **Impedimentos / Pendientes al 11 de diciembre:**
-  1. Subir (`git push`) el commit de documentación y pruebas de Sprint 4 a GitHub y verificar la corrida verde de Actions en `main`.
-  2. Cerrar formalmente los issues completados (`#1` a `#29`) y crear/cerrar el issue de `HU-28` en el tablero de GitHub Projects.
-  3. Confirmar con el equipo la activación final de la URL pública HTTPS en AlwaysData (y configurar cuentas reales de demostración sin usar las del seed) antes de la presentación del 11 de diciembre.
+  1. Cerrar formalmente los issues completados (`#1` a `#29`) y crear/cerrar el issue de `HU-28` en GitHub.
+  2. Revisar y fusionar el PR `#32` (`feature/historial-reuniones` + `seed_demo.php` + CI/CD AlwaysData) y confirmar despliegue público si se usará en la presentación del 11 de diciembre.
+
+### Daily #3 — Martes 8 de diciembre de 2026 (16:30 – 16:45)
+- **Participantes:** Diego Méndez (PO), David Heredia (SM). *(Auditoría integral y cierre documental de `HU-28`).*
+- **Diego (PO):** Auditó el repositorio completo en `main`, verificó que los 28 issues (`#1` a `#29`) están cerrados, validó la cobertura de `HU-28` (`CP-14` en `tests/dashboard.e2e.cjs`) y cerró las bitácoras de Sprint 2, Sprint 3 y Sprint 4 junto con el `README.md` de entrega.
+- **Observación de revisión sobre PR `#32` (`feature/historial-reuniones`):** Las pruebas de integración pasaron en MySQL 8.0 y MariaDB 11.4 y añadió historial de reuniones pasadas + `seed_demo.php`; antes de fusionar en `main` se recomendó corregir la condición `github.repository` del job `desplegar-alwaysdata` en `.github/workflows/integration.yml` (apunta a `ElFalsoLicenciado/NETX-IS` en vez de `Davidhttp/NETX`) y retirar un comentario de prueba en `frontend/login.html`.
+- **Pendiente final al 11 de diciembre:** Crear/cerrar el issue de `HU-28` en GitHub, fusionar el PR `#32` (tras sus dos ajustes menores) y aprobar el PR de cierre documental.
 
 ---
 
@@ -128,7 +133,7 @@ Entorno verificado: **Windows 11**, **PHP 8.4.27** (`pdo_mysql`, `mbstring`, `op
 | Manual técnico | [`docs/MANUAL_TECNICO.md`](../MANUAL_TECNICO.md) | **Completo** |
 | Manual de usuario | [`docs/MANUAL_USUARIO.md`](../MANUAL_USUARIO.md) | **Completo** |
 | Guía de instalación y despliegue | [`docs/INSTALACION_LOCAL.md`](../INSTALACION_LOCAL.md) + [`docs/GUIA_DESPLIEGUE.md`](../GUIA_DESPLIEGUE.md) | **Completo** |
-| Aplicación desplegada (URL pública) | Código HTTPS y CI AlwaysData listos (`public/index.php`, `feature/deploy-alwaysdata`); **pendiente confirmar URL final en vivo con AlwaysData antes del 11/dic** | **En activación final** |
+| Aplicación desplegada (URL pública) | Código HTTPS y CI AlwaysData listos (`public/index.php`, `PR #32` hacia `netx-is.alwaysdata.net`); **pendiente fusionar PR `#32` y validar secrets en `Davidhttp/NETX` antes del 11/dic** | **En activación final** |
 | Informe de uso de IA | [`docs/INFORME_USO_IA.md`](../INFORME_USO_IA.md) | **Completo** |
 | Presentación y demostración final | Guion técnico y datos de prueba listos; **pendiente exposición ante docente el 11/dic** | **Programado 11/dic** |
 
@@ -154,7 +159,7 @@ Entorno verificado: **Windows 11**, **PHP 8.4.27** (`pdo_mysql`, `mbstring`, `op
 | Integrante | Rol Scrum | Responsabilidad en Sprint 4 y Cierre | Estatus |
 |---|---|---|---|
 | **David Heredia Tapia** | Scrum Master | QA local 12/12 suites, prueba `CP-14`, CI en `main`, bitácoras S3/S4 y paquete documental final | **Completado** |
-| **Diego Uriel Méndez Rodríguez** | Product Owner | Aceptación funcional de `CP-01` a `CP-14`, cierre de tablero GitHub Projects y validación de entrega | **En cierre final** |
+| **Diego Uriel Méndez Rodríguez** | Product Owner | Aceptación funcional de `CP-01` a `CP-14`, validación de `HU-28`, cierre de bitácoras S2–S4 y entrega final | **Aprobado (PO — MVP 91/91 pts)** |
 | **Alberto Montoya Arriaga** | Developer (BD/BE) | Consolidación BD/API y configuración de despliegue público en AlwaysData | **En activación AlwaysData** |
 | **Brayan Ramiro Reyes Cárdenas** | Developer (FE/UI) | Consolidación de vistas Cristal, Día/Oscuro, vista celular y pruebas automatizadas | **Completado** |
 

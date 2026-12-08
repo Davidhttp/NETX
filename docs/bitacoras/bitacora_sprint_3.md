@@ -135,7 +135,7 @@ Además, las ejecuciones en GitHub Actions (`Integración PHP y bases de datos`,
 - [x] **Pruebas de aceptación superadas al 100%:** `CP-12` (`HU-18`) y `CP-13` (`HU-19`) verificados con PHP/MySQL reales y Playwright.
 - [x] **Adherencia a estándares:** Código modular PHP/PDO con consultas preparadas, HTML5/Bootstrap 5 y `CONTRIBUTING.md` incorporado al repositorio.
 - [x] **Documentación técnica actualizada:** Esquema SQL, contratos de API, bitácoras (`BITACORA_SPRINT3.md`, `SPRINT3_ESTADO.md`, `AUDITORIA_REQUISITOS.md`, `RETO_FUNCIONAL.md` y esta bitácora formal) en `docs/`.
-- [ ] **Validación formal del Product Owner y cierre de tarjetas en GitHub Projects:** Pendiente de marcar `#28` y `#29` como `Closed` / `Done` tras la inspección final conjunta de Diego (PO) y David (SM).
+- [x] **Validación formal del Product Owner y cierre de tarjetas en GitHub Projects:** Issues `#28` (`HU-18`) y `#29` (`HU-19`) cerrados como `Completed` tras validar `CP-12` y `CP-13` en `main` (`tests/referidos.e2e.cjs` y `tests/celular.e2e.cjs`).
 
 ---
 
@@ -143,7 +143,7 @@ Además, las ejecuciones en GitHub Actions (`Integración PHP y bases de datos`,
 
 ### Sprint Review (3 de diciembre de 2026)
 - Se demostró la aplicación funcionando con PHP y MySQL reales (sin `localStorage`), incluyendo la emisión de referidos (`HU-18`), el candado `409` ante prospectos activos duplicados (`HU-19`), la vista celular (`celular.html`) para registro de asistencia con aviso en la campana del administrador, y el modo Día/Oscuro.
-- **Observación clave:** El incremento superó el mínimo del Sprint 3 al integrar también los módulos financieros, disciplinarios, de invitados, avisos y auditoría; queda pendiente cerrar las tarjetas en el tablero de GitHub Projects y completar el cierre de Sprint 4 (verificación dedicada de Dashboard `HU-28`, documentación final y decisión de despliegue público).
+- **Observación clave:** El incremento superó el mínimo del Sprint 3 al integrar también los módulos financieros, disciplinarios, de invitados, avisos y auditoría; el cierre de `#28` y `#29` quedó formalizado en GitHub rumbo a la consolidación final del Sprint 4.
 
 ### Sprint Retrospective (Técnica de 3 Columnas)
 - **¿Qué debemos seguir haciendo?**
@@ -163,7 +163,7 @@ Además, las ejecuciones en GitHub Actions (`Integración PHP y bases de datos`,
 | Integrante | Rol Scrum | Entregables del Sprint 3 | Estatus |
 |---|---|---|---|
 | **David Heredia Tapia** | Scrum Master | Coordinación de cierre, pruebas locales integrales, bitácora Scrum y consolidación documental | **Completado** |
-| **Diego Uriel Méndez Rodríguez** | Product Owner | Alta de issues `#28`/`#29`, definición Gherkin (`CP-12`, `CP-13`) y validación funcional | **Pendiente cierre formal en tablero** |
+| **Diego Uriel Méndez Rodríguez** | Product Owner | Alta y cierre de issues `#28`/`#29`, definición Gherkin (`CP-12`, `CP-13`) y aprobación funcional PO | **Completado y Aprobado** |
 | **Alberto Montoya Arriaga** | Developer (BD/BE) | Tabla `referidos` MySQL, API `backend/api/referrals.php` y avance de despliegue AlwaysData | **Completado** |
 | **Brayan Ramiro Reyes Cárdenas** | Developer (FE/UI) | Validaciones `HU-18`/`HU-19`, diseño Cristal, Día/Oscuro, vista celular, integración PHP/MySQL y pruebas E2E | **Completado** |
 
