@@ -82,11 +82,11 @@
             ${window.self === window.top ? `<a class="btn netx-phone-link d-inline-flex align-items-center gap-2 px-3" data-netx-phone href="celular.html?vista=${phonePage}" aria-label="Abrir NETX en vista de celular" title="Vista celular"><i class="bi bi-phone" aria-hidden="true"></i><span class="d-none d-xl-inline">Vista celular</span></a>` : ''}
             <!-- Campana de Notificaciones -->
             <div class="dropdown">
-              <button class="btn btn-icon position-relative" type="button"
+              <button class="btn btn-icon netx-notif-btn position-relative" type="button"
                       data-bs-toggle="dropdown" aria-expanded="false" data-bs-offset="0,8" title="Notificaciones internas del capítulo">
                 <i class="bi bi-bell"></i>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; margin-left: -6px; margin-top: 6px;">
-                  ${notices.length}
+                <span class="netx-notif-badge badge rounded-pill bg-danger">
+                  ${notices.length > 99 ? '99+' : notices.length}
                   <span class="visually-hidden">notificaciones sin leer</span>
                 </span>
               </button>
