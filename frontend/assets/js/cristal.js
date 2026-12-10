@@ -6,6 +6,7 @@
     if (reduced.matches || (event.type === 'keydown' && !['Enter', ' '].includes(event.key))) return;
     const button = event.target.closest('button, a.btn');
     if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+    if (button.classList.contains('netx-notif-btn')) return;
     if (!button.matches('.btn, .ref-filter, .board-navigation button, .nav-pills .nav-link')) return;
     const rect = button.getBoundingClientRect();
     const effect = document.createElement('span');

@@ -7,6 +7,7 @@
     document.documentElement.dataset.netxMode = mode;
     document.documentElement.dataset.bsTheme = mode;
     document.documentElement.style.colorScheme = mode;
+    document.documentElement.style.backgroundColor = mode === 'dark' ? '#14171c' : '#aeb0b1';
     document.querySelectorAll('[data-netx-mode-choice]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.netxModeChoice === mode));
     });

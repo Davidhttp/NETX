@@ -38,6 +38,8 @@
   --radius-lg: 22px;
   --radius-xl: 26px;
 }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; animation-timing-function: ease-out; }
 html { background: #aeb0b1; }
 body { background: transparent; isolation: isolate; }
 body::before {
@@ -56,6 +58,15 @@ h1, h2, h3 { letter-spacing: -.035em; }
   backdrop-filter: blur(32px) saturate(110%); -webkit-backdrop-filter: blur(32px) saturate(110%);
 }
 .app-header .btn-icon { border-radius: 50% !important; background: #ffffff12 !important; }
+.app-header .btn-icon.netx-notif-btn { overflow: visible !important; }
+.app-header .netx-notif-badge {
+  position: absolute; top: -4px; right: -5px;
+  min-width: 20px; height: 20px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .68rem; font-weight: 700; line-height: 1;
+  border: 2px solid #1c1f24; box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  pointer-events: none; z-index: 2;
+}
 .app-header .btn-user { border-radius: 999px; background: #ffffff12; }
 .app-header .netx-phone-link { color: #fff; border: 1px solid #ffffff42; background: #ffffff12; border-radius: 999px; font-size: 13px; }
 .app-header .netx-phone-link:hover { color: #fff; background: #ffffff24; }
@@ -89,6 +100,11 @@ h1, h2, h3 { letter-spacing: -.035em; }
   background: #f2eee7ed; border: 1px solid #ffffffa6; border-radius: 26px;
   box-shadow: inset 0 1px #fff9, 0 12px 42px #0000000c;
   backdrop-filter: blur(32px) saturate(105%); -webkit-backdrop-filter: blur(32px) saturate(105%);
+  animation: netxPageEnter .26s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes netxPageEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .app-footer { margin: 0 12px 12px; background: #f2eee7f5; border-radius: 18px; border: 1px solid #ffffff80; }
 .card, .stat-card, .timer-container {
