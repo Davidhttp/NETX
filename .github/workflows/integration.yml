@@ -39,6 +39,7 @@ jobs:
       NETX_E2E_PASSWORD: ci-test-only-2026
       NETX_E2E_BASE_URL: http://127.0.0.1:8000
       NETX_E2E_DISPOSABLE: '1'
+      NETX_E2E_CHROME: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -53,7 +54,6 @@ jobs:
       - run: php backend/scripts/migrate.php && php backend/scripts/migrate.php
       - run: php backend/scripts/seed_users.php
       - run: npm install --ignore-scripts --no-package-lock
-      - run: npx playwright-core install --with-deps chromium
       - run: node tests/instalacion.cjs
       - run: php -S 127.0.0.1:8000 -t public public/index.php > /tmp/netx-php.log 2>&1 &
       - run: node tests/operacion.e2e.cjs
@@ -64,6 +64,8 @@ jobs:
       - run: node tests/planeacion.e2e.cjs
       - run: node tests/gestion.e2e.cjs
       - run: node tests/ponencias.e2e.cjs
+      # Después de ponencias: crea ponencias realizadas que alterarían su conteo anual.
+      - run: node tests/historial-reuniones.e2e.cjs
       - run: node tests/tema.e2e.cjs
       - run: node tests/correo.cjs
       - run: node tests/publicacion.cjs
@@ -73,3 +75,31 @@ jobs:
         run: node tests/hosting.cjs
       - if: failure()
         run: tail -100 /tmp/netx-php.log || true
+  desplegar-alwaysdata:
+      needs: integration
+      if: github.repository == 'ElFalsoLicenciado/NETX-IS' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      runs-on: ubuntu-24.04
+      concurrency:
+        group: despliegue-alwaysdata
+        cancel-in-progress: false
+      env:
+        AD_USER: ${{ secrets.AD_USER }}
+        AD_HOST: ${{ secrets.AD_HOST }}
+      steps:
+        - uses: actions/checkout@v4
+        - name: Preparar SSH
+          run: |
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "${{ secrets.AD_SSH_KEY }}" > ~/.ssh/id_ed25519
+            chmod 600 ~/.ssh/id_ed25519
+            printf '%s\n' "${{ secrets.AD_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+        - name: Subir la versión
+          run: |
+            DEST="netx/releases/$GITHUB_SHA"
+            git archive --format=tar.gz HEAD public backend frontend database > netx.tar.gz
+            ssh "$AD_USER@$AD_HOST" "mkdir -p $DEST"
+            ssh "$AD_USER@$AD_HOST" "tar -xzf - -C $DEST" < netx.tar.gz
+        - name: Activar
+          run: ssh "$AD_USER@$AD_HOST" "bash ~/netx/deploy.sh $GITHUB_SHA"
+        - name: Comprobar
+          run: curl -fsS "https://$AD_USER.alwaysdata.net/healthz"
